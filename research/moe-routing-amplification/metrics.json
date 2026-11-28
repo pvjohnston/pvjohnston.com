@@ -1,0 +1,2096 @@
+{
+  "schema_version": 1,
+  "experiment": "moe-routing-amplification",
+  "provenance": {
+    "generated_at": "2026-11-28T23:57:57Z",
+    "generator": "research/moe-routing-amplification/generate-metrics.mjs",
+    "inputs": [
+      {
+        "path": "research/moe-routing-amplification/PREREGISTRATION.md",
+        "sha256": "0409c2094a135881c3da1718f04e3a29447952c8c2ac18551bd674483c36284b"
+      },
+      {
+        "path": "research/moe-routing-amplification/inputs.json",
+        "sha256": "1e2f4ccb5d52d1de63897d31f9530e02ef96cc47119ac6f961e039dde5906aa5"
+      },
+      {
+        "path": "research/moe-routing-amplification/analyze_moe_divergence.py",
+        "sha256": "6ed7f390a93f036e6c65788106dbb49b6e958d729973ee3148a786c5ee335e3b"
+      },
+      {
+        "path": "research/moe-routing-amplification/results.json",
+        "sha256": "aaeb5bbf18ffd069fa1298b79845515adda235399c66fad74dd1b8946ff77d19"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/smoke_and_mm_check.json",
+        "sha256": "1f1c1e80b010c666cf7799f59324c4233c0bbc7e2ee6ad2b5872207883d646e4"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/environment_colab.json",
+        "sha256": "ade7e01a47781bab73d60fdd47dc93e314793203e5a92332095868247380d7f4"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P1_feynman.json",
+        "sha256": "fe3c914bd41985c7ca48a271e0e879332a97d0412250daf9309d9bc5e9daa76f"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P2_noether.json",
+        "sha256": "63e9c1fabb1df1cfa64ce0efabf308686a4a02c60709d3860458f9321c70298b"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P3_lavoisier.json",
+        "sha256": "ddadb14ec56674a2ef2c105c9ff07722d45c7a4cbb4f0af9e219d1a8235300a3"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P4_turing.json",
+        "sha256": "8563cba1cb88eac4eeccdfaaeb76597f971bfe8b43ffeca623641a52511e1897"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P5_curie.json",
+        "sha256": "3db1fcda6ef748f6d07e6bea0b38aed4b48e60a7b80e60242751334ba70e089a"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P6_boltzmann.json",
+        "sha256": "5f317d583c2fd44529ce30d1c2a3d72a86e9ff002735a33acc080a640fe51116"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P7_maxwell.json",
+        "sha256": "6694939f871498880e8aa9cf51e7054bd9165d2aa4cc206dc7fdfdae04438944"
+      },
+      {
+        "path": "research/moe-routing-amplification/runs/P8_thermodynamics.json",
+        "sha256": "bd9978a1e8abfd29bc5c3c846a4d22d8d36ea52a6223f77eb6ae82703af76bbf"
+      }
+    ]
+  },
+  "metrics": {
+    "n_prompts_total": {
+      "type": "integer",
+      "value": 8,
+      "description": "Total preregistered prompts evaluated",
+      "unit": "prompts"
+    },
+    "n_cells_multi_batch": {
+      "type": "integer",
+      "value": 104,
+      "description": "Total multi-request prompt-by-batch cells evaluated (8 prompts x 13 batch sizes)",
+      "unit": "cells"
+    },
+    "n_diverging_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts that diverged from B=1 within 256 tokens at one or more B >= 2",
+      "unit": "prompts"
+    },
+    "n_diverged_cells": {
+      "type": "integer",
+      "value": 102,
+      "description": "Multi-request (p, B) cells that diverged from B=1 within 256 tokens",
+      "unit": "cells"
+    },
+    "n_nondiverged_cells": {
+      "type": "integer",
+      "value": 2,
+      "description": "Multi-request (p, B) cells matching B=1 across all 256 tokens",
+      "unit": "cells"
+    },
+    "method_fidelity_passed": {
+      "type": "boolean",
+      "value": true,
+      "description": "Whether all five preregistered method-fidelity gates passed"
+    },
+    "all_intra_batch_rows_identical": {
+      "type": "boolean",
+      "value": true,
+      "description": "Whether all B homogeneous rows inside each call produced identical 256-token sequences"
+    },
+    "torch_mm_fp32_max_diff": {
+      "type": "number",
+      "value": 1406.75,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum absolute difference between B=1 and B=2048 float32 torch.mm on row 0"
+    },
+    "torch_mm_bf16_max_diff": {
+      "type": "number",
+      "value": 8192,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum absolute difference between B=1 and B=2048 bfloat16 torch.mm on row 0"
+    },
+    "b128_dryrun_peak_mib": {
+      "type": "number",
+      "value": 13860.4,
+      "format": {
+        "style": "fixed",
+        "digits": 0
+      },
+      "description": "Peak allocated GPU memory during the B=128 smoke dry-run",
+      "unit": "MiB"
+    },
+    "g1_active_prefix_expert_flips": {
+      "type": "boolean",
+      "value": true,
+      "description": "Gate G1: whether at least one cell exhibited an unordered top-8 expert-set flip on an identical token prefix"
+    },
+    "g2a_step1_ulp_gt_8": {
+      "type": "boolean",
+      "value": true,
+      "description": "Gate G2a: whether maximum step-1 prefill logit drift exceeded 8.0 bfloat16 ulps"
+    },
+    "g2b_flip_margin_ulp_gt_8": {
+      "type": "boolean",
+      "value": false,
+      "description": "Gate G2b: whether maximum flipped B=1 candidate margin exceeded 8.0 bfloat16 ulps"
+    },
+    "g2_macroscopic_amplification": {
+      "type": "boolean",
+      "value": true,
+      "description": "Gate G2: whether G2a or G2b exceeded 8.0 bfloat16 ulps"
+    },
+    "g3a_prefill_internal_control": {
+      "type": "boolean",
+      "value": false,
+      "description": "Gate G3a: whether prefill internal-control attribution passed"
+    },
+    "g3b_onset_internal_control": {
+      "type": "boolean",
+      "value": false,
+      "description": "Gate G3b: whether onset internal-control attribution passed"
+    },
+    "g3_causal_attribution": {
+      "type": "boolean",
+      "value": false,
+      "description": "Gate G3: whether within-model causal attribution (G3a or G3b) passed"
+    },
+    "hypothesis_supported": {
+      "type": "boolean",
+      "value": false,
+      "description": "Whether the preregistered MoE routing amplification hypothesis was supported"
+    },
+    "hypothesis_falsified": {
+      "type": "boolean",
+      "value": true,
+      "description": "Whether the preregistered MoE routing amplification hypothesis was falsified"
+    },
+    "result_inconclusive": {
+      "type": "boolean",
+      "value": false,
+      "description": "Whether the preregistered result was inconclusive"
+    },
+    "n_prefill_expert_flip_cells": {
+      "type": "integer",
+      "value": 104,
+      "description": "Multi-request cells with at least one unordered top-8 expert-set flip during prefill",
+      "unit": "cells"
+    },
+    "n_prefill_expert_noflip_cells": {
+      "type": "integer",
+      "value": 0,
+      "description": "Multi-request cells with zero unordered top-8 expert-set flips during prefill",
+      "unit": "cells"
+    },
+    "n_prefix_expert_flip_cells": {
+      "type": "integer",
+      "value": 104,
+      "description": "Multi-request cells with at least one unordered top-8 expert-set flip on the shared prefix",
+      "unit": "cells"
+    },
+    "n_diverged_cells_with_onset_step_expert_flip": {
+      "type": "integer",
+      "value": 37,
+      "description": "Diverging cells with at least one unordered expert-set flip on the onset token step itself",
+      "unit": "cells"
+    },
+    "total_prefill_unordered_set_flip_sites": {
+      "type": "integer",
+      "value": 1460,
+      "description": "Total prefill (layer, token) sites across all 104 cells with an unordered top-8 expert-set flip",
+      "unit": "sites"
+    },
+    "total_prefill_rank_only_swap_sites": {
+      "type": "integer",
+      "value": 4405,
+      "description": "Total prefill (layer, token) sites across all 104 cells with a rank-order permutation among the same 8 experts",
+      "unit": "sites"
+    },
+    "total_shared_decode_unordered_set_flip_sites": {
+      "type": "integer",
+      "value": 5618,
+      "description": "Total shared-prefix decode (step, layer) sites across all 104 cells with an unordered top-8 expert-set flip",
+      "unit": "sites"
+    },
+    "total_shared_decode_rank_only_swap_sites": {
+      "type": "integer",
+      "value": 17878,
+      "description": "Total shared-prefix decode (step, layer) sites across all 104 cells with a rank-only swap among the same 8 experts",
+      "unit": "sites"
+    },
+    "b1_prefill_median_margin_8_9": {
+      "type": "number",
+      "value": 0.06283569336,
+      "format": {
+        "style": "fixed",
+        "digits": 4
+      },
+      "description": "Median across prompts of the B=1 prefill 8th-minus-9th router-logit margin",
+      "unit": "logit units"
+    },
+    "b1_prefill_median_weight_8": {
+      "type": "number",
+      "value": 0.02816772461,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Median across prompts of the B=1 prefill 8th-ranked expert softmax weight"
+    },
+    "b1_prefill_median_weight_8_pct": {
+      "type": "number",
+      "value": 2.8167724610000002,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median across prompts of the B=1 prefill 8th-ranked expert softmax weight in percent",
+      "unit": "percent"
+    },
+    "flipped_prefill_sites_median_b1_margin_8_9": {
+      "type": "number",
+      "value": 0.0078125,
+      "format": {
+        "style": "fixed",
+        "digits": 4
+      },
+      "description": "Median across cells of the median B=1 8th-minus-9th router-logit margin at flipped prefill sites",
+      "unit": "logit units"
+    },
+    "flipped_prefill_sites_max_b1_margin_8_9": {
+      "type": "number",
+      "value": 0.171875,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Maximum B=1 8th-minus-9th router-logit margin at any flipped prefill site",
+      "unit": "logit units"
+    },
+    "flipped_decode_sites_median_b1_margin_8_9": {
+      "type": "number",
+      "value": 0.005859375,
+      "format": {
+        "style": "fixed",
+        "digits": 4
+      },
+      "description": "Median across cells of the median B=1 8th-minus-9th router-logit margin at flipped shared-decode sites",
+      "unit": "logit units"
+    },
+    "flipped_decode_sites_max_b1_margin_8_9": {
+      "type": "number",
+      "value": 0.140625,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Maximum B=1 8th-minus-9th router-logit margin at any flipped shared-decode site",
+      "unit": "logit units"
+    },
+    "flipped_prefill_sites_median_b1_weight_8": {
+      "type": "number",
+      "value": 0.026580810546875,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Median across cells of the median B=1 8th-ranked expert softmax weight at flipped prefill sites"
+    },
+    "flipped_prefill_sites_median_b1_weight_8_pct": {
+      "type": "number",
+      "value": 2.6580810546875,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median across cells of the median B=1 8th-ranked expert softmax weight at flipped prefill sites in percent",
+      "unit": "percent"
+    },
+    "flipped_decode_sites_median_b1_weight_8_pct": {
+      "type": "number",
+      "value": 2.5909423828125,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median across cells of the median B=1 8th-ranked expert softmax weight at flipped decode sites in percent",
+      "unit": "percent"
+    },
+    "max_step1_logit_diff_raw": {
+      "type": "number",
+      "value": 1.0859375,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill vocabulary logit drift vs B=1 across all 104 cells",
+      "unit": "logit units"
+    },
+    "max_step1_logit_diff_ulp": {
+      "type": "number",
+      "value": 8.6875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill vocabulary logit drift vs B=1 in head-scale bfloat16 ulps",
+      "unit": "ulps"
+    },
+    "median_step1_logit_diff_ulp": {
+      "type": "number",
+      "value": 1.6953125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median step-1 prefill vocabulary logit drift vs B=1 across all 104 cells in head-scale bfloat16 ulps",
+      "unit": "ulps"
+    },
+    "n_step1_gt_8ulp_cells": {
+      "type": "integer",
+      "value": 9,
+      "description": "Multi-request cells with step-1 prefill logit drift exceeding 8.0 bfloat16 ulps",
+      "unit": "cells"
+    },
+    "n_last_token_flip_cells": {
+      "type": "integer",
+      "value": 24,
+      "description": "Multi-request cells with at least one unordered expert-set flip on the final prompt token",
+      "unit": "cells"
+    },
+    "n_no_last_token_flip_cells": {
+      "type": "integer",
+      "value": 80,
+      "description": "Multi-request cells with zero unordered expert-set flips on the final prompt token",
+      "unit": "cells"
+    },
+    "last_token_flip_median_step1_ulp": {
+      "type": "number",
+      "value": 5.75,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median step-1 logit drift in bfloat16 ulps among cells with a final-prompt-token expert-set flip",
+      "unit": "ulps"
+    },
+    "last_token_flip_max_step1_ulp": {
+      "type": "number",
+      "value": 8.6875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 logit drift in bfloat16 ulps among cells with a final-prompt-token expert-set flip",
+      "unit": "ulps"
+    },
+    "no_last_token_flip_median_step1_ulp": {
+      "type": "number",
+      "value": 1.51171875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median step-1 logit drift in bfloat16 ulps among cells with zero final-prompt-token expert-set flips",
+      "unit": "ulps"
+    },
+    "no_last_token_flip_max_step1_ulp": {
+      "type": "number",
+      "value": 6.625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 logit drift in bfloat16 ulps among cells with zero final-prompt-token expert-set flips",
+      "unit": "ulps"
+    },
+    "n_no_last_token_flip_gt_8ulp_cells": {
+      "type": "integer",
+      "value": 0,
+      "description": "Cells without a final-prompt-token expert-set flip whose step-1 drift exceeded 8.0 ulps",
+      "unit": "cells"
+    },
+    "max_step1_top16_ulp": {
+      "type": "number",
+      "value": 6.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 drift among B=1 top-16 candidate tokens across all 104 cells in bfloat16 ulps",
+      "unit": "ulps"
+    },
+    "median_step1_top16_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median step-1 drift among B=1 top-16 candidate tokens across all 104 cells in bfloat16 ulps",
+      "unit": "ulps"
+    },
+    "max_b1_margin_at_diverged_cells_raw": {
+      "type": "number",
+      "value": 0.625,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Maximum B=1 top-1 minus top-2 logit margin across all diverging cells",
+      "unit": "logit units"
+    },
+    "max_b1_margin_at_diverged_cells_ulp": {
+      "type": "number",
+      "value": 7,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum B=1 top-1 minus top-2 margin in top-candidate bfloat16 ulps across all diverging cells",
+      "unit": "ulps"
+    },
+    "median_b1_margin_at_diverged_cells_raw": {
+      "type": "number",
+      "value": 0.0625,
+      "format": {
+        "style": "fixed",
+        "digits": 4
+      },
+      "description": "Median B=1 top-1 minus top-2 logit margin across all diverging cells",
+      "unit": "logit units"
+    },
+    "median_b1_margin_at_diverged_cells_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median B=1 top-1 minus top-2 margin in top-candidate bfloat16 ulps across all diverging cells",
+      "unit": "ulps"
+    },
+    "median_b1_margin_nonflip_steps_raw": {
+      "type": "number",
+      "value": 3.109375,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median across prompts of the median B=1 top-1 minus top-2 logit margin at non-flipping steps",
+      "unit": "logit units"
+    },
+    "median_b1_margin_nonflip_steps_ulp": {
+      "type": "number",
+      "value": 25.875,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median across prompts of the median B=1 top-1 minus top-2 margin in bfloat16 ulps at non-flipping steps",
+      "unit": "ulps"
+    },
+    "n_wide_margin_flips_gt_8ulp": {
+      "type": "integer",
+      "value": 0,
+      "description": "Diverging cells whose flipped B=1 margin exceeded 8.0 bfloat16 ulps",
+      "unit": "cells"
+    },
+    "n_zero_margin_diverged_cells": {
+      "type": "integer",
+      "value": 44,
+      "description": "Diverging cells whose onset occurred at an exact 0.0 bfloat16 top-two tie in B=1",
+      "unit": "cells"
+    },
+    "n_le_4ulp_diverged_cells": {
+      "type": "integer",
+      "value": 95,
+      "description": "Diverging cells whose flipped B=1 margin was at or below the 4.0-ulp dense ceiling",
+      "unit": "cells"
+    },
+    "n_gt_4ulp_diverged_cells": {
+      "type": "integer",
+      "value": 7,
+      "description": "Diverging cells whose flipped B=1 margin fell in (4.0, 7.0] bfloat16 ulps",
+      "unit": "cells"
+    },
+    "n_gt_4ulp_with_onset_step_flip": {
+      "type": "integer",
+      "value": 7,
+      "description": "Diverging cells with flipped B=1 margin in (4.0, 7.0] ulps that had a direct onset-step expert-set flip",
+      "unit": "cells"
+    },
+    "p5_curie_b2_prefill_set_flips": {
+      "type": "integer",
+      "value": 10,
+      "description": "Unordered expert-set flips during prefill on P5_curie at B=2 (where all 256 output tokens matched B=1)",
+      "unit": "sites"
+    },
+    "p5_curie_b2_decode_set_flips": {
+      "type": "integer",
+      "value": 151,
+      "description": "Unordered expert-set flips during decode on P5_curie at B=2 (where all 256 output tokens matched B=1)",
+      "unit": "sites"
+    },
+    "p5_curie_b2_total_set_flips": {
+      "type": "integer",
+      "value": 161,
+      "description": "Total unordered expert-set flips across prefill and decode on P5_curie at B=2 with zero token divergence",
+      "unit": "sites"
+    },
+    "min_unique_completions_per_prompt": {
+      "type": "integer",
+      "value": 10,
+      "description": "Minimum distinct 256-token completions observed across the 14 batch sizes for a single prompt",
+      "unit": "completions"
+    },
+    "max_unique_completions_per_prompt": {
+      "type": "integer",
+      "value": 14,
+      "description": "Maximum distinct 256-token completions observed across the 14 batch sizes for a single prompt",
+      "unit": "completions"
+    },
+    "median_unique_completions_per_prompt": {
+      "type": "number",
+      "value": 12.5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median distinct 256-token completions observed across the 14 batch sizes",
+      "unit": "completions"
+    },
+    "median_within_prompt_censored_range_tokens": {
+      "type": "number",
+      "value": 177.5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median within-prompt censored onset range across B >= 2",
+      "unit": "tokens"
+    },
+    "median_within_prompt_uncensored_range_tokens": {
+      "type": "number",
+      "value": 147,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Median within-prompt uncensored onset range across diverging batch sizes",
+      "unit": "tokens"
+    },
+    "grand_mean_censored_onset_tokens": {
+      "type": "number",
+      "value": 93.47115385,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Grand mean censored onset token across the 8 x 13 sweep",
+      "unit": "tokens"
+    },
+    "prompt_share_of_total_variance_pct": {
+      "type": "number",
+      "value": 3.817457542,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Share of total onset variance explained by prompt main effects",
+      "unit": "percent"
+    },
+    "batch_share_of_total_variance_pct": {
+      "type": "number",
+      "value": 15.675798899999998,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Share of total onset variance explained by batch-size main effects",
+      "unit": "percent"
+    },
+    "residual_share_of_total_variance_pct": {
+      "type": "number",
+      "value": 80.50674356,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Share of total onset variance in prompt-by-batch interaction residual",
+      "unit": "percent"
+    },
+    "batch_to_prompt_variance_ratio": {
+      "type": "number",
+      "value": 4.106345318,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Ratio of batch-size main-effect variance to prompt main-effect variance on censored onset"
+    },
+    "spearman_rho_min": {
+      "type": "number",
+      "value": -0.7375337578,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Minimum within-prompt Spearman rank correlation between B and censored onset"
+    },
+    "spearman_rho_max": {
+      "type": "number",
+      "value": 0.1983801357,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum within-prompt Spearman rank correlation between B and censored onset"
+    },
+    "spearman_rho_median": {
+      "type": "number",
+      "value": -0.06311808835,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median within-prompt Spearman rank correlation between B and censored onset"
+    },
+    "feynman_neighbor_b8_layer0_rlogit_diff": {
+      "type": "number",
+      "value": 0,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Layer-0 prefill router-logit max abs difference at B=8 when rows 1..7 carry distinct tokens at fixed length",
+      "unit": "logit units"
+    },
+    "feynman_neighbor_b32_layer0_rlogit_diff": {
+      "type": "number",
+      "value": 0,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Layer-0 prefill router-logit max abs difference at B=32 when rows 1..31 carry distinct tokens at fixed length",
+      "unit": "logit units"
+    },
+    "feynman_neighbor_b8_prefill_flips": {
+      "type": "integer",
+      "value": 2,
+      "description": "Unordered prefill expert-set flip sites in slot 0 at B=8 between heterogeneous and homogeneous co-batches",
+      "unit": "sites"
+    },
+    "feynman_neighbor_b32_prefill_flips": {
+      "type": "integer",
+      "value": 10,
+      "description": "Unordered prefill expert-set flip sites in slot 0 at B=32 between heterogeneous and homogeneous co-batches",
+      "unit": "sites"
+    },
+    "feynman_neighbor_b8_step1_raw": {
+      "type": "number",
+      "value": 0.134765625,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Step-1 logit max abs diff in slot 0 at B=8 between heterogeneous and homogeneous co-batches",
+      "unit": "logit units"
+    },
+    "feynman_neighbor_b8_step1_ulp": {
+      "type": "number",
+      "value": 1.078125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Step-1 logit diff in bfloat16 ulps in slot 0 at B=8 between heterogeneous and homogeneous co-batches",
+      "unit": "ulps"
+    },
+    "feynman_neighbor_b32_step1_raw": {
+      "type": "number",
+      "value": 0.15625,
+      "format": {
+        "style": "fixed",
+        "digits": 3
+      },
+      "description": "Step-1 logit max abs diff in slot 0 at B=32 between heterogeneous and homogeneous co-batches",
+      "unit": "logit units"
+    },
+    "feynman_neighbor_b32_step1_ulp": {
+      "type": "number",
+      "value": 1.25,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Step-1 logit diff in bfloat16 ulps in slot 0 at B=32 between heterogeneous and homogeneous co-batches",
+      "unit": "ulps"
+    },
+    "feynman_neighbor_b8_onset_vs_hom": {
+      "type": "integer",
+      "value": 192,
+      "description": "First token mismatch position in slot 0 between heterogeneous and homogeneous B=8 batches on P1_feynman",
+      "unit": "token"
+    },
+    "feynman_neighbor_b8_mismatches": {
+      "type": "integer",
+      "value": 65,
+      "description": "Token mismatches out of 256 in slot 0 between heterogeneous and homogeneous B=8 batches on P1_feynman",
+      "unit": "tokens"
+    },
+    "feynman_neighbor_b32_onset_vs_hom": {
+      "type": "integer",
+      "value": 65,
+      "description": "First token mismatch position in slot 0 between heterogeneous and homogeneous B=32 batches on P1_feynman",
+      "unit": "token"
+    },
+    "feynman_neighbor_b32_mismatches": {
+      "type": "integer",
+      "value": 192,
+      "description": "Token mismatches out of 256 in slot 0 between heterogeneous and homogeneous B=32 batches on P1_feynman",
+      "unit": "tokens"
+    },
+    "b2_diverged_prompts": {
+      "type": "integer",
+      "value": 7,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 2",
+      "unit": "prompts"
+    },
+    "b2_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 2",
+      "unit": "prompts"
+    },
+    "b2_mean_censored_onset": {
+      "type": "number",
+      "value": 128,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 2",
+      "unit": "tokens"
+    },
+    "b2_mean_step1_ulp": {
+      "type": "number",
+      "value": 3.599609375,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 2",
+      "unit": "ulps"
+    },
+    "b2_max_step1_ulp": {
+      "type": "number",
+      "value": 8.0625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 2",
+      "unit": "ulps"
+    },
+    "b2_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 2",
+      "unit": "ulps"
+    },
+    "b2_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 2,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 2",
+      "unit": "ulps"
+    },
+    "b3_diverged_prompts": {
+      "type": "integer",
+      "value": 7,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 3",
+      "unit": "prompts"
+    },
+    "b3_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 3",
+      "unit": "prompts"
+    },
+    "b3_mean_censored_onset": {
+      "type": "number",
+      "value": 139,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 3",
+      "unit": "tokens"
+    },
+    "b3_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.767578125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 3",
+      "unit": "ulps"
+    },
+    "b3_max_step1_ulp": {
+      "type": "number",
+      "value": 6.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 3",
+      "unit": "ulps"
+    },
+    "b3_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 3",
+      "unit": "ulps"
+    },
+    "b3_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 3",
+      "unit": "ulps"
+    },
+    "b4_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 4",
+      "unit": "prompts"
+    },
+    "b4_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 4",
+      "unit": "prompts"
+    },
+    "b4_mean_censored_onset": {
+      "type": "number",
+      "value": 95.5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 4",
+      "unit": "tokens"
+    },
+    "b4_mean_step1_ulp": {
+      "type": "number",
+      "value": 3.026367188,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 4",
+      "unit": "ulps"
+    },
+    "b4_max_step1_ulp": {
+      "type": "number",
+      "value": 8.5625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 4",
+      "unit": "ulps"
+    },
+    "b4_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 0.75,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 4",
+      "unit": "ulps"
+    },
+    "b4_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 4",
+      "unit": "ulps"
+    },
+    "b6_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 6",
+      "unit": "prompts"
+    },
+    "b6_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 6",
+      "unit": "prompts"
+    },
+    "b6_mean_censored_onset": {
+      "type": "number",
+      "value": 83.125,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 6",
+      "unit": "tokens"
+    },
+    "b6_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.46875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 6",
+      "unit": "ulps"
+    },
+    "b6_max_step1_ulp": {
+      "type": "number",
+      "value": 8.6875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 6",
+      "unit": "ulps"
+    },
+    "b6_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 0.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 6",
+      "unit": "ulps"
+    },
+    "b6_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 6",
+      "unit": "ulps"
+    },
+    "b8_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 8",
+      "unit": "prompts"
+    },
+    "b8_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 8",
+      "unit": "prompts"
+    },
+    "b8_mean_censored_onset": {
+      "type": "number",
+      "value": 78.875,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 8",
+      "unit": "tokens"
+    },
+    "b8_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.051757812,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 8",
+      "unit": "ulps"
+    },
+    "b8_max_step1_ulp": {
+      "type": "number",
+      "value": 6.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 8",
+      "unit": "ulps"
+    },
+    "b8_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 0.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 8",
+      "unit": "ulps"
+    },
+    "b8_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 7,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 8",
+      "unit": "ulps"
+    },
+    "b12_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 12",
+      "unit": "prompts"
+    },
+    "b12_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 12",
+      "unit": "prompts"
+    },
+    "b12_mean_censored_onset": {
+      "type": "number",
+      "value": 62.875,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 12",
+      "unit": "tokens"
+    },
+    "b12_mean_step1_ulp": {
+      "type": "number",
+      "value": 3.05078125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 12",
+      "unit": "ulps"
+    },
+    "b12_max_step1_ulp": {
+      "type": "number",
+      "value": 8.3125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 12",
+      "unit": "ulps"
+    },
+    "b12_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 0,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 12",
+      "unit": "ulps"
+    },
+    "b12_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 12",
+      "unit": "ulps"
+    },
+    "b16_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 16",
+      "unit": "prompts"
+    },
+    "b16_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 16",
+      "unit": "prompts"
+    },
+    "b16_mean_censored_onset": {
+      "type": "number",
+      "value": 80,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 16",
+      "unit": "tokens"
+    },
+    "b16_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.283203125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 16",
+      "unit": "ulps"
+    },
+    "b16_max_step1_ulp": {
+      "type": "number",
+      "value": 6.25,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 16",
+      "unit": "ulps"
+    },
+    "b16_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 16",
+      "unit": "ulps"
+    },
+    "b16_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 7,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 16",
+      "unit": "ulps"
+    },
+    "b24_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 24",
+      "unit": "prompts"
+    },
+    "b24_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 24",
+      "unit": "prompts"
+    },
+    "b24_mean_censored_onset": {
+      "type": "number",
+      "value": 64,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 24",
+      "unit": "tokens"
+    },
+    "b24_mean_step1_ulp": {
+      "type": "number",
+      "value": 3.91796875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 24",
+      "unit": "ulps"
+    },
+    "b24_max_step1_ulp": {
+      "type": "number",
+      "value": 8.625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 24",
+      "unit": "ulps"
+    },
+    "b24_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 0.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 24",
+      "unit": "ulps"
+    },
+    "b24_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 2,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 24",
+      "unit": "ulps"
+    },
+    "b32_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 32",
+      "unit": "prompts"
+    },
+    "b32_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 32",
+      "unit": "prompts"
+    },
+    "b32_mean_censored_onset": {
+      "type": "number",
+      "value": 89.625,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 32",
+      "unit": "tokens"
+    },
+    "b32_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.73046875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 32",
+      "unit": "ulps"
+    },
+    "b32_max_step1_ulp": {
+      "type": "number",
+      "value": 8.0625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 32",
+      "unit": "ulps"
+    },
+    "b32_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 0,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 32",
+      "unit": "ulps"
+    },
+    "b32_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 32",
+      "unit": "ulps"
+    },
+    "b48_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 48",
+      "unit": "prompts"
+    },
+    "b48_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 48",
+      "unit": "prompts"
+    },
+    "b48_mean_censored_onset": {
+      "type": "number",
+      "value": 89.875,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 48",
+      "unit": "tokens"
+    },
+    "b48_mean_step1_ulp": {
+      "type": "number",
+      "value": 3.322265625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 48",
+      "unit": "ulps"
+    },
+    "b48_max_step1_ulp": {
+      "type": "number",
+      "value": 8.3125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 48",
+      "unit": "ulps"
+    },
+    "b48_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 48",
+      "unit": "ulps"
+    },
+    "b48_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 6,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 48",
+      "unit": "ulps"
+    },
+    "b64_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 64",
+      "unit": "prompts"
+    },
+    "b64_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 64",
+      "unit": "prompts"
+    },
+    "b64_mean_censored_onset": {
+      "type": "number",
+      "value": 123.75,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 64",
+      "unit": "tokens"
+    },
+    "b64_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.103515625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 64",
+      "unit": "ulps"
+    },
+    "b64_max_step1_ulp": {
+      "type": "number",
+      "value": 5.75,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 64",
+      "unit": "ulps"
+    },
+    "b64_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 64",
+      "unit": "ulps"
+    },
+    "b64_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 2,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 64",
+      "unit": "ulps"
+    },
+    "b96_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 96",
+      "unit": "prompts"
+    },
+    "b96_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 96",
+      "unit": "prompts"
+    },
+    "b96_mean_censored_onset": {
+      "type": "number",
+      "value": 73.5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 96",
+      "unit": "tokens"
+    },
+    "b96_mean_step1_ulp": {
+      "type": "number",
+      "value": 2.651855469,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 96",
+      "unit": "ulps"
+    },
+    "b96_max_step1_ulp": {
+      "type": "number",
+      "value": 6,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 96",
+      "unit": "ulps"
+    },
+    "b96_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 96",
+      "unit": "ulps"
+    },
+    "b96_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 7,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 96",
+      "unit": "ulps"
+    },
+    "b128_diverged_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) diverging from B=1 within 256 tokens at batch size 128",
+      "unit": "prompts"
+    },
+    "b128_prefill_flip_prompts": {
+      "type": "integer",
+      "value": 8,
+      "description": "Prompts (out of 8) with at least one prefill expert-set flip at batch size 128",
+      "unit": "prompts"
+    },
+    "b128_mean_censored_onset": {
+      "type": "number",
+      "value": 107,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Mean censored onset token across 8 prompts at batch size 128",
+      "unit": "tokens"
+    },
+    "b128_mean_step1_ulp": {
+      "type": "number",
+      "value": 3.236328125,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Mean step-1 prefill logit drift in bfloat16 ulps at batch size 128",
+      "unit": "ulps"
+    },
+    "b128_max_step1_ulp": {
+      "type": "number",
+      "value": 8.4375,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps at batch size 128",
+      "unit": "ulps"
+    },
+    "b128_median_flip_margin_ulp": {
+      "type": "number",
+      "value": 1,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Median flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 128",
+      "unit": "ulps"
+    },
+    "b128_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 2,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps across diverging prompts at batch size 128",
+      "unit": "ulps"
+    },
+    "p1_feynman_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P1_feynman",
+      "unit": "batches"
+    },
+    "p1_feynman_unique_completions": {
+      "type": "integer",
+      "value": 11,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P1_feynman",
+      "unit": "completions"
+    },
+    "p1_feynman_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P1_feynman",
+      "unit": "batches"
+    },
+    "p1_feynman_min_onset": {
+      "type": "integer",
+      "value": 65,
+      "description": "Earliest divergence token across B >= 2 for P1_feynman",
+      "unit": "token"
+    },
+    "p1_feynman_max_uncensored_onset": {
+      "type": "integer",
+      "value": 206,
+      "description": "Latest uncensored divergence token across B >= 2 for P1_feynman",
+      "unit": "token"
+    },
+    "p1_feynman_max_step1_ulp": {
+      "type": "number",
+      "value": 2.625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P1_feynman",
+      "unit": "ulps"
+    },
+    "p1_feynman_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P1_feynman",
+      "unit": "ulps"
+    },
+    "p1_feynman_spearman_rho": {
+      "type": "number",
+      "value": 0.1983801357,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P1_feynman"
+    },
+    "p2_noether_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P2_noether",
+      "unit": "batches"
+    },
+    "p2_noether_unique_completions": {
+      "type": "integer",
+      "value": 13,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P2_noether",
+      "unit": "completions"
+    },
+    "p2_noether_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P2_noether",
+      "unit": "batches"
+    },
+    "p2_noether_min_onset": {
+      "type": "integer",
+      "value": 4,
+      "description": "Earliest divergence token across B >= 2 for P2_noether",
+      "unit": "token"
+    },
+    "p2_noether_max_uncensored_onset": {
+      "type": "integer",
+      "value": 239,
+      "description": "Latest uncensored divergence token across B >= 2 for P2_noether",
+      "unit": "token"
+    },
+    "p2_noether_max_step1_ulp": {
+      "type": "number",
+      "value": 6.625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P2_noether",
+      "unit": "ulps"
+    },
+    "p2_noether_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 2,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P2_noether",
+      "unit": "ulps"
+    },
+    "p2_noether_spearman_rho": {
+      "type": "number",
+      "value": -0.1363110966,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P2_noether"
+    },
+    "p3_lavoisier_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P3_lavoisier",
+      "unit": "batches"
+    },
+    "p3_lavoisier_unique_completions": {
+      "type": "integer",
+      "value": 13,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P3_lavoisier",
+      "unit": "completions"
+    },
+    "p3_lavoisier_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P3_lavoisier",
+      "unit": "batches"
+    },
+    "p3_lavoisier_min_onset": {
+      "type": "integer",
+      "value": 23,
+      "description": "Earliest divergence token across B >= 2 for P3_lavoisier",
+      "unit": "token"
+    },
+    "p3_lavoisier_max_uncensored_onset": {
+      "type": "integer",
+      "value": 145,
+      "description": "Latest uncensored divergence token across B >= 2 for P3_lavoisier",
+      "unit": "token"
+    },
+    "p3_lavoisier_max_step1_ulp": {
+      "type": "number",
+      "value": 3.65625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P3_lavoisier",
+      "unit": "ulps"
+    },
+    "p3_lavoisier_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P3_lavoisier",
+      "unit": "ulps"
+    },
+    "p3_lavoisier_spearman_rho": {
+      "type": "number",
+      "value": -0.4703486727,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P3_lavoisier"
+    },
+    "p4_turing_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P4_turing",
+      "unit": "batches"
+    },
+    "p4_turing_unique_completions": {
+      "type": "integer",
+      "value": 13,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P4_turing",
+      "unit": "completions"
+    },
+    "p4_turing_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P4_turing",
+      "unit": "batches"
+    },
+    "p4_turing_min_onset": {
+      "type": "integer",
+      "value": 50,
+      "description": "Earliest divergence token across B >= 2 for P4_turing",
+      "unit": "token"
+    },
+    "p4_turing_max_uncensored_onset": {
+      "type": "integer",
+      "value": 144,
+      "description": "Latest uncensored divergence token across B >= 2 for P4_turing",
+      "unit": "token"
+    },
+    "p4_turing_max_step1_ulp": {
+      "type": "number",
+      "value": 2.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P4_turing",
+      "unit": "ulps"
+    },
+    "p4_turing_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 7,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P4_turing",
+      "unit": "ulps"
+    },
+    "p4_turing_spearman_rho": {
+      "type": "number",
+      "value": 0.09298763424,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P4_turing"
+    },
+    "p5_curie_diverging_batches": {
+      "type": "integer",
+      "value": 11,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P5_curie",
+      "unit": "batches"
+    },
+    "p5_curie_unique_completions": {
+      "type": "integer",
+      "value": 11,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P5_curie",
+      "unit": "completions"
+    },
+    "p5_curie_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P5_curie",
+      "unit": "batches"
+    },
+    "p5_curie_min_onset": {
+      "type": "integer",
+      "value": 55,
+      "description": "Earliest divergence token across B >= 2 for P5_curie",
+      "unit": "token"
+    },
+    "p5_curie_max_uncensored_onset": {
+      "type": "integer",
+      "value": 77,
+      "description": "Latest uncensored divergence token across B >= 2 for P5_curie",
+      "unit": "token"
+    },
+    "p5_curie_max_step1_ulp": {
+      "type": "number",
+      "value": 4.796875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P5_curie",
+      "unit": "ulps"
+    },
+    "p5_curie_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 0.5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P5_curie",
+      "unit": "ulps"
+    },
+    "p5_curie_spearman_rho": {
+      "type": "number",
+      "value": -0.7375337578,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P5_curie"
+    },
+    "p6_boltzmann_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P6_boltzmann",
+      "unit": "batches"
+    },
+    "p6_boltzmann_unique_completions": {
+      "type": "integer",
+      "value": 14,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P6_boltzmann",
+      "unit": "completions"
+    },
+    "p6_boltzmann_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P6_boltzmann",
+      "unit": "batches"
+    },
+    "p6_boltzmann_min_onset": {
+      "type": "integer",
+      "value": 17,
+      "description": "Earliest divergence token across B >= 2 for P6_boltzmann",
+      "unit": "token"
+    },
+    "p6_boltzmann_max_uncensored_onset": {
+      "type": "integer",
+      "value": 255,
+      "description": "Latest uncensored divergence token across B >= 2 for P6_boltzmann",
+      "unit": "token"
+    },
+    "p6_boltzmann_max_step1_ulp": {
+      "type": "number",
+      "value": 2.5,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P6_boltzmann",
+      "unit": "ulps"
+    },
+    "p6_boltzmann_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 6,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P6_boltzmann",
+      "unit": "ulps"
+    },
+    "p6_boltzmann_spearman_rho": {
+      "type": "number",
+      "value": 0.1034021793,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P6_boltzmann"
+    },
+    "p7_maxwell_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P7_maxwell",
+      "unit": "batches"
+    },
+    "p7_maxwell_unique_completions": {
+      "type": "integer",
+      "value": 10,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P7_maxwell",
+      "unit": "completions"
+    },
+    "p7_maxwell_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P7_maxwell",
+      "unit": "batches"
+    },
+    "p7_maxwell_min_onset": {
+      "type": "integer",
+      "value": 18,
+      "description": "Earliest divergence token across B >= 2 for P7_maxwell",
+      "unit": "token"
+    },
+    "p7_maxwell_max_uncensored_onset": {
+      "type": "integer",
+      "value": 171,
+      "description": "Latest uncensored divergence token across B >= 2 for P7_maxwell",
+      "unit": "token"
+    },
+    "p7_maxwell_max_step1_ulp": {
+      "type": "number",
+      "value": 8.625,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P7_maxwell",
+      "unit": "ulps"
+    },
+    "p7_maxwell_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 3,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P7_maxwell",
+      "unit": "ulps"
+    },
+    "p7_maxwell_spearman_rho": {
+      "type": "number",
+      "value": -0.07214791054,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P7_maxwell"
+    },
+    "p8_thermodynamics_diverging_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) diverging from B=1 for P8_thermodynamics",
+      "unit": "batches"
+    },
+    "p8_thermodynamics_unique_completions": {
+      "type": "integer",
+      "value": 12,
+      "description": "Distinct 256-token completions across the 14 batch sizes for P8_thermodynamics",
+      "unit": "completions"
+    },
+    "p8_thermodynamics_prefill_flip_batches": {
+      "type": "integer",
+      "value": 13,
+      "description": "Multi-request batch sizes (out of 13) with a prefill expert-set flip for P8_thermodynamics",
+      "unit": "batches"
+    },
+    "p8_thermodynamics_min_onset": {
+      "type": "integer",
+      "value": 12,
+      "description": "Earliest divergence token across B >= 2 for P8_thermodynamics",
+      "unit": "token"
+    },
+    "p8_thermodynamics_max_uncensored_onset": {
+      "type": "integer",
+      "value": 220,
+      "description": "Latest uncensored divergence token across B >= 2 for P8_thermodynamics",
+      "unit": "token"
+    },
+    "p8_thermodynamics_max_step1_ulp": {
+      "type": "number",
+      "value": 8.6875,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Maximum step-1 prefill logit drift in bfloat16 ulps for P8_thermodynamics",
+      "unit": "ulps"
+    },
+    "p8_thermodynamics_max_flip_margin_ulp": {
+      "type": "number",
+      "value": 2,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Maximum flipped B=1 candidate margin in bfloat16 ulps for P8_thermodynamics",
+      "unit": "ulps"
+    },
+    "p8_thermodynamics_spearman_rho": {
+      "type": "number",
+      "value": -0.05408826616,
+      "format": {
+        "style": "fixed",
+        "digits": 2
+      },
+      "description": "Spearman rank correlation between batch size and censored onset token for P8_thermodynamics"
+    },
+    "p1_feynman_modal_onset_token": {
+      "type": "integer",
+      "value": 65,
+      "description": "Modal divergence onset token on the Richard Feynman prompt in OLMoE-1B-7B",
+      "unit": "token"
+    },
+    "p1_feynman_modal_onset_batch_count": {
+      "type": "integer",
+      "value": 9,
+      "description": "Multi-request batch sizes (out of 13) diverging at token 65 on P1_feynman",
+      "unit": "batches"
+    },
+    "p1_feynman_b6_onset": {
+      "type": "integer",
+      "value": 98,
+      "description": "Divergence onset token on P1_feynman at B=6 and B=16",
+      "unit": "token"
+    },
+    "p1_feynman_b32_onset": {
+      "type": "integer",
+      "value": 119,
+      "description": "Divergence onset token on P1_feynman at B=32",
+      "unit": "token"
+    },
+    "p4_turing_b8_onset": {
+      "type": "integer",
+      "value": 97,
+      "description": "Divergence onset token on P4_turing at B=8, 16, and 96 (where the 7.0-ulp maximum flipped margin occurred)",
+      "unit": "token"
+    },
+    "p4_turing_b8_margin_raw": {
+      "type": "number",
+      "value": 0.4375,
+      "format": {
+        "style": "fixed",
+        "digits": 4
+      },
+      "description": "Raw B=1 top-two logit margin at the 7.0-ulp onset on P4_turing (B=8, 16, 96)",
+      "unit": "logit units"
+    },
+    "min_gt_4ulp_flip_margin_ulp": {
+      "type": "number",
+      "value": 5,
+      "format": {
+        "style": "fixed",
+        "digits": 1
+      },
+      "description": "Minimum flipped B=1 margin in ulps among cells exceeding the 4.0-ulp dense ceiling",
+      "unit": "ulps"
+    }
+  }
+}

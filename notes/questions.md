@@ -97,8 +97,46 @@ Format:
   `B = 1` ULP margin stay `<= 8.0` ulps across the `8 x 13` sweep (or `> 8.0`-ulp
   drift is not attributable to prefix expert-set flips) → `argmax` near-ties
   remain the primary discretizer on this 256-token horizon
-- **Status:** drafting — preregistration and L4 Colab harness frozen in
-  `research/moe-routing-amplification/` (`post/moe-routing-amplification`)
+- **Status:** published —
+  `/posts/2026-11-28-moe-routing-amplification.html`
+  (Colab NVIDIA L4 `bfloat16` sweep 2026-11-28 on `allenai/OLMoE-1B-7B-0125-Instruct`
+  across 8 prompts × 14 batch sizes `B = 1..128` under frozen
+  `research/moe-routing-amplification/PREREGISTRATION.md`). Registered
+  amplification hypothesis **falsified**: unordered `top-8` expert-set flips
+  occurred in all 104/104 multi-request prefill cells (`1,460` prefill sites,
+  `5,618` shared-decode sites; `G1 = True`), and peak step-1 vocabulary drift
+  reached `8.69` ulps (`1.09` logit units; `G2a = True`), yet median step-1 drift
+  remained `1.70` ulps (`G3a = False`) and zero diverging cells flipped a `B = 1`
+  token margin above `8.0` ulps (`max = 7.0` ulps, `median = 1.0` ulp across
+  102/104 diverging cells; `G2b = False`). Boundary-weight damping explains the
+  null: `OLMoE`'s unnormalized `top-8`-of-`64` gate gives the swapped 8th expert
+  a median weight `w_8 = 0.027` (`2.7%`), so `Marie Curie` at `B = 2, 3`
+  absorbed `161` expert swaps with `0` token mismatches, while same-position
+  final-token flips lifted median step-1 drift to `5.75` ulps (`n = 24` vs
+  `1.51` ulps for `n = 80`). Conversely, replacing co-batched rows' interior
+  tokens at fixed `(B, 19)` shape left Layer-0 router logits bitwise identical
+  (`0.0`) while flipping `65` (`B = 8`) and `192` (`B = 32`) tokens in slot 0 via
+  dynamic `grouped_mm` expert-load counts `N_e`.
+
+## Does top-2 normalized routing remove the 1/k damping of MoE expert swaps?
+- **Observed:** Next step from `/posts/2026-11-28-moe-routing-amplification.html`.
+  In `OLMoE-1B-7B-0125-Instruct` (`top-8` of `64` experts, `norm_topk_prob = False`),
+  every batch-induced expert swap occurred near the `8th`-vs-`9th` router tie
+  boundary where the swapped expert carries only `w_8 ≈ 0.027` (`2.7%`), capping
+  flipped `B = 1` greedy margins at `7.0` `bfloat16` ulps (`1.0` ulp median). In
+  `top-2` normalized routers (such as `Mixtral-8x7B` or normalized `top-2`
+  gating), the 2nd-ranked boundary expert carries up to `~20–50%` of the layer's
+  output when the top two experts tie.
+- **Source:** own next step; Muennighoff et al. (ICLR 2025); Jiang et al. (2024)
+- **Type:** untested regime
+- **Contribution (candidate):** a matched `8 x 14` `bfloat16` batch-size sweep
+  comparing normalized `top-2` routing against fine-grained `top-8` routing with
+  router-hook instrumentation, testing whether removing `1/k` boundary-weight
+  damping lifts flipped `B = 1` token margins above `8.0` `bfloat16` ulps
+- **Falsifier:** flipped `B = 1` greedy margins under `top-2` normalized routing
+  remain `<= 8.0` `bfloat16` ulps across the `8 x 13` sweep → residual-stream
+  dilution or router margin structure still confines divergence to near-ties
+- **Status:** ready
 
 ## SIREN's underperformance in Villatoro et al. may be an initialization artifact
 - **Observed:** §2.3.2 records that "the official SIREN Python implementation's

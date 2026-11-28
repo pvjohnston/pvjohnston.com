@@ -18,10 +18,17 @@ per-expert token counts `N_e`.
   dense `4.0`-ulp ceiling)?
 - Research falsifier: `PREREGISTRATION.md` (`G1`, `G2`, `G3` — falsified if
   `Delta_l1_ulp` and `m_flip_ulp` stay `<= 8.0` ulps across the `8 x 13` sweep,
-  if no prefix expert-set flips occur, or if `> 8.0`-ulp drift is not
-  attributable to internal expert-set flips).
-- Traceability: not yet established (awaiting canonical Colab L4 GPU run)
-- Highest reproduction level: not yet established
+  if no prefix expert-set flips occur, or if `> 8.0`-ulp drift fails the
+  registered internal-control attribution).
+- Verdict: **falsified** (`G1 = True`, `G2a = True` at `8.69` ulps max,
+  `G2b = False` at `7.0` ulps max flipped margin / `1.0` ulp median,
+  `G3 = False` with `104/104` prefill-flip cells and `1.70`-ulp median step-1
+  drift; fixed-shape co-batch content control flips `65` and `192` tokens via
+  `grouped_mm` expert-load coupling).
+- Traceability: traceable (`metrics.json` verified via `scripts/verify-metrics.mjs`)
+- Highest reproduction level: end-to-end reproducible (on identical NVIDIA L4 /
+  CUDA 13.0 hardware and package versions documented in `environment.md`;
+  analysis, metrics, and Figure 1 regenerate byte-for-byte on CPU)
 
 ## Workflow
 
@@ -38,9 +45,11 @@ per-expert token counts `N_e`.
    python3 research/moe-routing-amplification/run_colab_moe_divergence.py \
      --checkpoint-dir /content/drive/MyDrive/pvjohnston-colab/moe-routing-amplification
    ```
-3. Unpack `moe_routing_amplification_colab_artifacts.tar.gz` into
-   `research/moe-routing-amplification/` and verify locally:
+3. Regenerate and verify local artifacts from `runs/*.json`:
    ```sh
    python3 research/moe-routing-amplification/analyze_moe_divergence.py --check
+   node research/moe-routing-amplification/generate-metrics.mjs
    node research/moe-routing-amplification/generate-metrics.mjs --check
+   python3 research/moe-routing-amplification/make-figure.py
+   python3 research/moe-routing-amplification/make-figure.py --check
    ```
