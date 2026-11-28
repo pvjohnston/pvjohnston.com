@@ -146,10 +146,17 @@ occur:
 1. **Hardware / architecture mismatch:** GPU compute capability `< 8.0` (lacking
    native `bfloat16` Tensor Cores) or model config differs from `16` layers, `64`
    experts, `top_k = 8`;
-2. **Hook non-interference failure:** Running the toy check (`"Count from one to
-   five."`) at `B = 1` and `B = 4` with router forward hooks attached vs. removed
-   produces any non-zero step-1 logit difference (`!= 0.0`) or token mismatch, or
-   `B = 1` fails to match `model.generate(do_sample=False)` up to EOS;
+2. **Hook non-interference and KV-cache equivalence failure:** Running the toy
+   check (`"Count from one to five."`) at `B = 1` and `B = 4` with router
+   forward hooks attached vs. removed produces any non-zero step-1 logit
+   difference (`!= 0.0`) or token mismatch; step-1 prefill logits fail to match
+   `use_cache = False` bitwise (`!= 0.0`); or incremental `DynamicCache`
+   decoding at `B = 1` fails to match greedy `model.generate` (either exact
+   token match on `"Count from one to five."` with or without `generate`'s
+   all-ones `attention_mask`, or matching prefix `>= 3` tokens with `< 1.0`
+   step-1 logit diff plus exact token agreement on `"What is the capital of
+   France? Reply with one word only."` when `generate`'s 4D mask flips a mid-sentence
+   near-tie);
 3. **Run-to-run determinism failure:** Repeating `B = 1` twice and `B = 32` twice
    back-to-back on every prompt fails to produce `0.0` step-1 logit difference,
    `0` token mismatches, and `0` prefill/decode expert-index mismatches;

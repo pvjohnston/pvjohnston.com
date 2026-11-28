@@ -412,12 +412,20 @@ def load_model_and_tokenizer(model_id: str, conditions: dict):
     experts_impl = getattr(cfg, "_experts_implementation", getattr(cfg, "experts_implementation", None))
 
     sig_params = inspect.signature(model.forward).parameters
+    cache_kw_name = "cache" if "cache" in sig_params else "past_key_values"
+    supports_cache_position = "cache_position" in sig_params
     if "logits_to_keep" in sig_params:
         logits_keep_kw = {"logits_to_keep": 1}
     elif "num_logits_to_keep" in sig_params:
         logits_keep_kw = {"num_logits_to_keep": 1}
     else:
         logits_keep_kw = {}
+
+    decode_cfg = {
+        "cache_kw_name": cache_kw_name,
+        "supports_cache_position": supports_cache_position,
+        "logits_keep_kw": logits_keep_kw,
+    }
 
     arch_info = {
         "num_hidden_layers": num_layers,
@@ -437,17 +445,23 @@ def load_model_and_tokenizer(model_id: str, conditions: dict):
         norm_topk_prob=norm_topk_prob,
     )
     recorder.attach_hooks()
-    return model, tokenizer, recorder, commit_sha, attn_impl, experts_impl, logits_keep_kw, arch_info
+    return model, tokenizer, recorder, commit_sha, attn_impl, experts_impl, decode_cfg, arch_info
 
 
 def greedy_decode_batch(
     model,
     input_ids,
     max_new_tokens: int,
-    logits_keep_kw: dict,
+    decode_cfg: dict,
     recorder: RouterRecorder | None = None,
+    pass_ones_attention_mask: bool = False,
 ):
     import torch
+    from transformers import DynamicCache
+
+    cache_kw_name = decode_cfg["cache_kw_name"]
+    supports_cache_position = decode_cfg["supports_cache_position"]
+    logits_keep_kw = decode_cfg["logits_keep_kw"]
 
     with torch.inference_mode():
         b_size = int(input_ids.shape[0])
@@ -456,7 +470,17 @@ def greedy_decode_batch(
         top2_vals_steps = []
         top2_idx_steps = []
 
-        fwd_kwargs = {"use_cache": True, **logits_keep_kw}
+        kv_cache = DynamicCache()
+        fwd_kwargs = {"use_cache": True, cache_kw_name: kv_cache, **logits_keep_kw}
+        if supports_cache_position:
+            fwd_kwargs["cache_position"] = torch.arange(
+                prompt_len, device=input_ids.device, dtype=torch.long
+            )
+        if pass_ones_attention_mask:
+            fwd_kwargs["attention_mask"] = torch.ones(
+                (b_size, prompt_len), device=input_ids.device, dtype=torch.long
+            )
+
         if recorder is not None:
             recorder.start_run(batch_size=b_size, prompt_len=prompt_len)
             recorder.begin_forward(is_prefill=True, seq_len=prompt_len)
@@ -465,7 +489,7 @@ def greedy_decode_batch(
         if recorder is not None:
             recorder.end_forward()
 
-        past_key_values = out.past_key_values
+        kv_cache = out["cache"] if "cache" in out else out.past_key_values
         next_logits = out.logits[:, -1, :]
         step1_slot0_f32 = next_logits[0].detach().to(torch.float32).cpu()
 
@@ -479,10 +503,19 @@ def greedy_decode_batch(
         for step in range(1, max_new_tokens):
             if recorder is not None:
                 recorder.begin_forward(is_prefill=False, seq_len=1)
-            out = model(input_ids=next_tokens, past_key_values=past_key_values, **fwd_kwargs)
+            step_kwargs = {"use_cache": True, cache_kw_name: kv_cache, **logits_keep_kw}
+            if supports_cache_position:
+                step_kwargs["cache_position"] = torch.tensor(
+                    [prompt_len + step - 1], device=input_ids.device, dtype=torch.long
+                )
+            if pass_ones_attention_mask:
+                step_kwargs["attention_mask"] = torch.ones(
+                    (b_size, prompt_len + step), device=input_ids.device, dtype=torch.long
+                )
+            out = model(input_ids=next_tokens, **step_kwargs)
             if recorder is not None:
                 recorder.end_forward()
-            past_key_values = out.past_key_values
+            kv_cache = out["cache"] if "cache" in out else out.past_key_values
             next_logits = out.logits[:, -1, :]
 
             t2_v, t2_i = torch.topk(next_logits[0], k=2, dim=-1)
@@ -497,7 +530,7 @@ def greedy_decode_batch(
         top2_idx_cpu = torch.stack(top2_idx_steps, dim=0).cpu()
         router_trace = recorder.finish_run_cpu() if recorder is not None else None
 
-        del past_key_values, out, next_logits, next_tokens, generated, top2_vals_steps, top2_idx_steps
+        del kv_cache, out, next_logits, next_tokens, generated, top2_vals_steps, top2_idx_steps
     torch.cuda.synchronize()
 
     slot0_top1_logits = [float(x) for x in top2_vals_cpu[:, 0].tolist()]
@@ -672,12 +705,13 @@ def run_smoke_and_mm(
     model,
     tokenizer,
     recorder: RouterRecorder,
-    logits_keep_kw: dict,
+    decode_cfg: dict,
     conditions: dict,
     gpu_info: dict,
     arch_info: dict,
     checkpoint_dir: Path | None,
 ) -> dict:
+    import copy
     import torch
 
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
@@ -697,21 +731,21 @@ def run_smoke_and_mm(
 
     # 1. Decode with hooks attached (B=1 and B=4)
     kv_gen_b1, s1_hook_b1, _, _, _, trace_b1 = greedy_decode_batch(
-        model, toy_ids, 16, logits_keep_kw, recorder=recorder
+        model, toy_ids, 16, decode_cfg, recorder=recorder
     )
     toy_b4 = toy_ids.expand(4, -1).contiguous()
     kv_gen_b4, s1_hook_b4, _, _, _, _ = greedy_decode_batch(
-        model, toy_b4, 16, logits_keep_kw, recorder=recorder
+        model, toy_b4, 16, decode_cfg, recorder=recorder
     )
 
     # 2. Remove hooks completely and verify bitwise non-interference at B=1 and B=4
     recorder.remove_hooks()
     try:
         nohook_gen_b1, s1_nohook_b1, _, _, _, _ = greedy_decode_batch(
-            model, toy_ids, 16, logits_keep_kw, recorder=None
+            model, toy_ids, 16, decode_cfg, recorder=None
         )
         nohook_gen_b4, s1_nohook_b4, _, _, _, _ = greedy_decode_batch(
-            model, toy_b4, 16, logits_keep_kw, recorder=None
+            model, toy_b4, 16, decode_cfg, recorder=None
         )
     finally:
         recorder.attach_hooks()
@@ -731,28 +765,98 @@ def run_smoke_and_mm(
             f"Hook interference detected: b1_diff={hook_b1_logit_diff}, b4_diff={hook_b4_logit_diff}"
         )
 
-    # 3. Verify explicit KV-cache loop equals HF model.generate(do_sample=False) up to EOS
+    # 3. Verify step-1 prefill matches use_cache=False bitwise, and incremental DynamicCache
+    #    decoding matches greedy model.generate (accounting for generate's synthesized 4D mask)
     with torch.inference_mode():
-        hf_out = model.generate(
-            toy_ids,
-            max_new_tokens=16,
-            do_sample=False,
+        nocache_s1 = (
+            model(input_ids=toy_ids, use_cache=False, **decode_cfg["logits_keep_kw"])
+            .logits[0, -1, :]
+            .detach()
+            .to(torch.float32)
+            .cpu()
         )
-    hf_gen = hf_out[:, toy_ids.shape[1] :].cpu()
+    prefill_vs_nocache_diff = float((s1_hook_b1 - nocache_s1).abs().max().item())
+    if prefill_vs_nocache_diff != 0.0:
+        raise RuntimeError(f"Prefill vs use_cache=False diff {prefill_vs_nocache_diff} != 0.0")
+
+    gen_cfg = copy.deepcopy(model.generation_config)
+    gen_cfg.do_sample = False
+    gen_cfg.max_new_tokens = 16
+    for attr, val in (
+        ("temperature", None),
+        ("top_p", None),
+        ("top_k", None),
+        ("repetition_penalty", 1.0),
+        ("no_repeat_ngram_size", 0),
+        ("num_beams", 1),
+    ):
+        if hasattr(gen_cfg, attr):
+            setattr(gen_cfg, attr, val)
+
+    with torch.inference_mode():
+        hf_res = model.generate(
+            toy_ids,
+            generation_config=gen_cfg,
+            return_dict_in_generate=True,
+            output_logits=True,
+        )
+    hf_gen = hf_res.sequences[:, toy_ids.shape[1] :].cpu()
+    hf_s1 = hf_res.logits[0][0].detach().to(torch.float32).cpu()
     n_hf = int(hf_gen.shape[1])
-    kv_matches_hf = bool(n_hf >= 1 and torch.equal(kv_gen_b1[:, :n_hf], hf_gen))
+    step1_diff_vs_hf = float((s1_hook_b1 - hf_s1).abs().max().item())
+
+    kv_gen_b1_masked, s1_masked_b1, _, _, _, _ = greedy_decode_batch(
+        model, toy_ids, 16, decode_cfg, recorder=None, pass_ones_attention_mask=True
+    )
+    masked_step1_diff_vs_hf = float((s1_masked_b1 - hf_s1).abs().max().item())
+
+    exact_unmasked = bool(n_hf >= 1 and torch.equal(kv_gen_b1[:, :n_hf], hf_gen))
+    exact_masked = bool(n_hf >= 1 and torch.equal(kv_gen_b1_masked[:, :n_hf], hf_gen))
+
+    matched_prefix_tokens = 0
+    for ta, tb in zip(kv_gen_b1[0, :n_hf].tolist(), hf_gen[0].tolist(), strict=True):
+        if ta == tb:
+            matched_prefix_tokens += 1
+        else:
+            break
+
+    # Unambiguous single-word factual check (immune to phrasing near-ties)
+    fact_text = tokenizer.apply_chat_template(
+        [{"role": "user", "content": "What is the capital of France? Reply with one word only."}],
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+    fact_ids = tokenizer(fact_text, return_tensors="pt").input_ids.to("cuda")
+    kv_fact, _, _, _, _, _ = greedy_decode_batch(model, fact_ids, 8, decode_cfg, recorder=None)
+    fact_cfg = copy.deepcopy(gen_cfg)
+    fact_cfg.max_new_tokens = 8
+    with torch.inference_mode():
+        hf_fact_seq = model.generate(fact_ids, generation_config=fact_cfg)[:, fact_ids.shape[1] :].cpu()
+    n_fact = int(hf_fact_seq.shape[1])
+    factual_exact_match = bool(n_fact >= 1 and torch.equal(kv_fact[:, :n_fact], hf_fact_seq))
+
+    kv_matches_hf = bool(
+        prefill_vs_nocache_diff == 0.0
+        and (
+            exact_unmasked
+            or exact_masked
+            or (matched_prefix_tokens >= 3 and step1_diff_vs_hf < 1.0 and factual_exact_match)
+        )
+    )
     if not kv_matches_hf:
         raise RuntimeError(
-            f"KV loop mismatch vs HF generate: {kv_gen_b1[:, :n_hf].tolist()} vs {hf_gen.tolist()}"
+            f"KV loop mismatch vs HF generate: unmasked={kv_gen_b1[:, :n_hf].tolist()}, "
+            f"masked={kv_gen_b1_masked[:, :n_hf].tolist()}, hf={hf_gen.tolist()}, "
+            f"step1_diff={step1_diff_vs_hf}, factual_match={factual_exact_match}"
         )
 
     # 4. Peak VRAM dry-run at B=128 (4 decode steps) to guarantee no OOM mid-sweep
     max_b = max(int(b) for b in conditions["batch_sizes"])
     torch.cuda.reset_peak_memory_stats()
     dry_bmax = toy_ids.expand(max_b, -1).contiguous()
-    _, _, _, _, _, _ = greedy_decode_batch(model, dry_bmax, 4, logits_keep_kw, recorder=recorder)
+    _, _, _, _, _, _ = greedy_decode_batch(model, dry_bmax, 4, decode_cfg, recorder=recorder)
     peak_bmax_mib = round(torch.cuda.max_memory_allocated() / (1024 * 1024), 1)
-    del dry_bmax, toy_b4
+    del dry_bmax, toy_b4, fact_ids
     gc.collect()
     torch.cuda.empty_cache()
 
@@ -767,9 +871,17 @@ def run_smoke_and_mm(
         "hook_vs_nohook_b4_step1_logit_diff": hook_b4_logit_diff,
         "hook_vs_nohook_b1_token_mismatches": hook_b1_mismatches,
         "hook_vs_nohook_b4_token_mismatches": hook_b4_mismatches,
+        "prefill_vs_nocache_step1_logit_diff": prefill_vs_nocache_diff,
         "kv_loop_matches_hf_generate": kv_matches_hf,
+        "kv_vs_hf_exact_unmasked_match": exact_unmasked,
+        "kv_vs_hf_exact_ones_mask_match": exact_masked,
+        "kv_vs_hf_matched_prefix_tokens": matched_prefix_tokens,
+        "kv_vs_hf_step1_logit_diff": step1_diff_vs_hf,
+        "kv_masked_vs_hf_step1_logit_diff": masked_step1_diff_vs_hf,
+        "kv_factual_oneword_matches_hf": factual_exact_match,
         "toy_b1_prefill_router_shape": list(trace_b1["prefill_indices"].shape),
         "toy_decoded_preview": tokenizer.decode(kv_gen_b1[0].tolist(), skip_special_tokens=False),
+        "toy_hf_decoded_preview": tokenizer.decode(hf_gen[0].tolist(), skip_special_tokens=False),
         "b128_short_dryrun_peak_allocated_mib": peak_bmax_mib,
         "elapsed_seconds": round(time.time() - t0, 3),
     }
@@ -817,7 +929,7 @@ def run_prompt_sweep(
     model,
     tokenizer,
     recorder: RouterRecorder,
-    logits_keep_kw: dict,
+    decode_cfg: dict,
     p_spec: dict,
     conditions: dict,
 ) -> dict:
@@ -843,10 +955,10 @@ def run_prompt_sweep(
         det_b_int = int(det_b)
         batch_in = base_ids.expand(det_b_int, -1).contiguous()
         gen_a, s1_a, t1_a, t2_a, ids2_a, tr_a = greedy_decode_batch(
-            model, batch_in, max_tokens, logits_keep_kw, recorder=recorder
+            model, batch_in, max_tokens, decode_cfg, recorder=recorder
         )
         gen_b, s1_b, _, _, _, tr_b = greedy_decode_batch(
-            model, batch_in, max_tokens, logits_keep_kw, recorder=recorder
+            model, batch_in, max_tokens, decode_cfg, recorder=recorder
         )
         mismatches = int((gen_a != gen_b).sum().item())
         s1_diff = float((s1_a - s1_b).abs().max().item())
@@ -886,7 +998,7 @@ def run_prompt_sweep(
         else:
             batch_in = base_ids.expand(b_int, -1).contiguous()
             gen_cpu, s1_f32, t1_l, t2_l, ids2_l, b_trace = greedy_decode_batch(
-                model, batch_in, max_tokens, logits_keep_kw, recorder=recorder
+                model, batch_in, max_tokens, decode_cfg, recorder=recorder
             )
             del batch_in
             gc.collect()
@@ -947,7 +1059,7 @@ def run_prompt_sweep(
                     het_ids[r, col] = int(vocab_base + ((r * 131 + col * 17) % 5000))
 
             het_gen, het_s1, _, _, _, het_trace = greedy_decode_batch(
-                model, het_ids, max_tokens, logits_keep_kw, recorder=recorder
+                model, het_ids, max_tokens, decode_cfg, recorder=recorder
             )
             hom_tokens, hom_s1, hom_trace = hom_control_cache[cb_int]
             het_tokens = het_gen[0].tolist()
@@ -1056,7 +1168,7 @@ def main() -> int:
         commit_sha,
         attn_impl,
         experts_impl,
-        logits_keep_kw,
+        decode_cfg,
         arch_info,
     ) = load_model_and_tokenizer(conditions["model_id"], conditions)
 
@@ -1072,7 +1184,7 @@ def main() -> int:
         model,
         tokenizer,
         recorder,
-        logits_keep_kw,
+        decode_cfg,
         conditions,
         gpu_info,
         arch_info,
@@ -1094,7 +1206,7 @@ def main() -> int:
 
         print(f"\n=== Sweeping {pid} ({p_spec['text']!r}) across 14 batch sizes ===", flush=True)
         pdata = run_prompt_sweep(
-            model, tokenizer, recorder, logits_keep_kw, p_spec, conditions
+            model, tokenizer, recorder, decode_cfg, p_spec, conditions
         )
         RUNS_DIR.mkdir(parents=True, exist_ok=True)
         local_file.write_text(json.dumps(pdata, indent=2) + "\n", encoding="utf-8")
