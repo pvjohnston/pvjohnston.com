@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "experiment": "moe-routing-amplification",
+  "sources": [
+    {
+      "id": "he-2025-nondeterminism",
+      "title": "Defeating Nondeterminism in LLM Inference",
+      "authors": [
+        "Horace He",
+        "Thinking Machines Lab"
+      ],
+      "year": 2025,
+      "doi": "10.64434/tml.20250910",
+      "url": "https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/",
+      "accessed": "2026-11-28",
+      "role": "Primary external source motivating batch-invariance testing and Mixture-of-Experts routing non-determinism."
+    },
+    {
+      "id": "muennighoff-2025-olmoe",
+      "title": "OLMoE: Open Mixture-of-Experts Language Models",
+      "authors": [
+        "Niklas Muennighoff",
+        "Luca Soldaini",
+        "Dirk Groeneveld",
+        "Kyle Lo",
+        "Jacob Morrison",
+        "Sewon Min",
+        "Weijia Shi",
+        "Pete Walsh",
+        "Oyvind Tafjord",
+        "Nathan Lambert",
+        "Yuling Gu",
+        "Shane Arora",
+        "Akshita Bhagia",
+        "Dustin Schwenk",
+        "David Wadden",
+        "Alexander Wettig",
+        "Binyuan Hui",
+        "Tim Dettmers",
+        "Douwe Kiela",
+        "Ali Farhadi",
+        "Noah A. Smith",
+        "Pang Wei Koh",
+        "Amanpreet Singh",
+        "Hannaneh Hajishirzi"
+      ],
+      "year": 2025,
+      "url": "https://huggingface.co/allenai/OLMoE-1B-7B-0125-Instruct",
+      "license": "Apache-2.0",
+      "accessed": "2026-11-28",
+      "role": "Open-weights bfloat16 sparse Mixture-of-Experts checkpoint (16 layers, 64 experts per layer, top-8 routing) evaluated on GPU."
+    },
+    {
+      "id": "dense-baseline-batch-size-divergence-onset",
+      "title": "Batch size triggers LLM divergence; prompt near-ties set when",
+      "authors": [
+        "Peter Johnston"
+      ],
+      "year": 2026,
+      "url": "/posts/2026-11-26-batch-size-divergence-onset.html",
+      "accessed": "2026-11-28",
+      "role": "Dense Qwen3-4B-Instruct-2507 baseline establishing the 2.0-ulp step-1 drift and 4.0-ulp flipped-margin ceiling across the identical 8x14 prompt-by-batch grid."
+    }
+  ]
+}

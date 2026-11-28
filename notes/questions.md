@@ -80,22 +80,25 @@ Format:
 ## Does Mixture-of-Experts top-k routing amplify batch-size logit drift above the dense ceiling?
 - **Observed:** Next step from `/posts/2026-11-26-batch-size-divergence-onset.html`.
   On dense `Qwen/Qwen3-4B-Instruct-2507`, `bfloat16` prefill step-1 logit drift
-  across `B = 2..128` capped at `0.50` logit units (`2-4` ulps) and only flipped
-  tokens whose `B = 1` top-two margin was `<= 0.50` (median `0.125`). He &
-  Thinking Machines Lab's benchmark used `Qwen3-235B-A22B-Instruct-2507`, a
-  sparse MoE where a 1-ulp router tie can swap an entire expert MLP inside step
-  `t` before `argmax`.
-- **Source:** own next step; He & Thinking Machines Lab (2025)
+  across `B = 2..128` capped at `0.50` logit units (`2.0` vocab-ceiling ulps) and
+  only flipped tokens whose `B = 1` top-two margin was `<= 0.50` (`4.0` top-logit
+  ulps; median `1.0` ulp). He & Thinking Machines Lab's benchmark used
+  `Qwen3-235B-A22B-Instruct-2507`, a sparse MoE where a 1-ulp router tie can swap
+  an entire expert MLP inside step `t` before `argmax`.
+- **Source:** own next step; He & Thinking Machines Lab (2025); Muennighoff et al. (ICLR 2025)
 - **Type:** untested regime
 - **Contribution (candidate):** a matched `8 x 14` batch-size sweep on sparse
-  `Qwen/Qwen3-30B-A3B-Instruct-2507` testing whether internal MoE expert-gate
-  flips produce step-1 logit drift and flip margins materially exceeding the
-  dense `0.50`-unit ceiling
-- **Falsifier:** `Qwen3-30B-A3B` step-1 logit drift and maximum flipped `B = 1`
-  margin stay within the same `~0.5` logit-unit regime as dense `Qwen3-4B` →
-  MoE routing ties are rare enough within 256 tokens that `argmax` remains the
-  primary discretizer
-- **Status:** observation — fits on an 80 GB A100 Colab runtime in `bfloat16`
+  `allenai/OLMoE-1B-7B-0125-Instruct` (`16` layers, `64` experts, `top-8`
+  routing) in `bfloat16` with layer-wise router-gate instrumentation and a
+  fixed-shape neighbor-content control, testing whether internal MoE expert-set
+  flips amplify step-1 logit drift or flipped `B = 1` margins above `8.0`
+  head-scale `bfloat16` ulps (`> 2x` the dense `4.0`-ulp ceiling)
+- **Falsifier:** `OLMoE-1B-7B-0125-Instruct` step-1 ULP drift and maximum flipped
+  `B = 1` ULP margin stay `<= 8.0` ulps across the `8 x 13` sweep (or `> 8.0`-ulp
+  drift is not attributable to prefix expert-set flips) → `argmax` near-ties
+  remain the primary discretizer on this 256-token horizon
+- **Status:** drafting — preregistration and L4 Colab harness frozen in
+  `research/moe-routing-amplification/` (`post/moe-routing-amplification`)
 
 ## SIREN's underperformance in Villatoro et al. may be an initialization artifact
 - **Observed:** §2.3.2 records that "the official SIREN Python implementation's
