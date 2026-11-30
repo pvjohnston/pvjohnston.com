@@ -1,0 +1,27 @@
+# One repository-relative path per line. This allowlist contains only reviewed
+# reader-facing inputs, code, canonical results, and the raw per-prompt JSON
+# run records required to regenerate the analysis, metrics, and Figure 1.
+LICENSE
+research/metrics.schema.json
+research/moe-routing-amplification/README.md
+research/moe-routing-amplification/PREREGISTRATION.md
+research/moe-routing-amplification/inputs.json
+research/moe-routing-amplification/analyze_moe_divergence.py
+research/moe-routing-amplification/run_colab_moe_divergence.py
+research/moe-routing-amplification/colab_runner.ipynb
+research/moe-routing-amplification/make-figure.py
+research/moe-routing-amplification/results.json
+research/moe-routing-amplification/generate-metrics.mjs
+research/moe-routing-amplification/metrics.json
+research/moe-routing-amplification/sources.json
+research/moe-routing-amplification/environment.md
+research/moe-routing-amplification/runs/environment_colab.json
+research/moe-routing-amplification/runs/smoke_and_mm_check.json
+research/moe-routing-amplification/runs/P1_feynman.json
+research/moe-routing-amplification/runs/P2_noether.json
+research/moe-routing-amplification/runs/P3_lavoisier.json
+research/moe-routing-amplification/runs/P4_turing.json
+research/moe-routing-amplification/runs/P5_curie.json
+research/moe-routing-amplification/runs/P6_boltzmann.json
+research/moe-routing-amplification/runs/P7_maxwell.json
+research/moe-routing-amplification/runs/P8_thermodynamics.json
