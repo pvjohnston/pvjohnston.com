@@ -1313,14 +1313,23 @@ main > p a:hover, main > ul a:hover, main > ol a:hover { color: var(--accent); b
   .resume-version-link { display: none; }
   .resume-page section > h2, .resume-project h3 { break-after: avoid; }
 
-  /* Keep the inset when the print dialog suppresses page margins. */
-  @page resume { margin: 0; }
-  .resume-focused { page: resume; }
   .resume-focused .resume-eyebrow, .resume-focused section > h2::before { display: none; }
-  .resume-focused > * { max-width: min(7in, 100% - .25in); margin-inline: auto; }
-  .resume-focused .resume-head { border: 0; padding-bottom: 0; }
-  .resume-focused .resume-head, .resume-focused .resume-projects {
-    padding-top: clamp(.25in, 50% - 3.5in, .75in);
+  .resume-focused .resume-head { border: 0; padding: 0; }
+  /* Repeat the inset even if the print dialog suppresses page margins. */
+  @supports (box-decoration-break: clone) {
+    @page resume { margin: 0; }
+    .resume-focused {
+      page: resume;
+      padding: clamp(.15in, 50vw - 3.5in, .75in);
+      box-decoration-break: clone;
+    }
+  }
+  /* Otherwise retain the site print margins and inset the two page headings. */
+  @supports not (box-decoration-break: clone) {
+    .resume-focused > * { max-width: min(7in, 100% - .25in); margin-inline: auto; }
+    .resume-focused .resume-head, .resume-focused .resume-projects {
+      padding-top: clamp(.25in, 50% - 3.5in, .75in);
+    }
   }
   .resume-focused .resume-head h1 { font-size: 29pt; line-height: 1.1; }
   .resume-focused .resume-head h1 span { font-weight: 500; }
