@@ -1,11 +1,8 @@
 (function () {
   'use strict';
 
-  // This file is deferred, so the document is available by the time it runs.
-  // Most pages have no math; do not download or execute MathJax on those pages.
-  if (!document.querySelector('.math')) return;
-
-  window.MathJax = {
+  var pending;
+  var config = {
     tex: {
         // Pandoc emits real math as \(…\) / \[…\], never bare $…$ — so the
         // dollar delimiters add nothing but cause currency ("$300K … $559K")
@@ -25,11 +22,36 @@
     }
   };
 
-  var script = document.createElement('script');
-  script.id = 'MathJax-script';
-  script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js';
-  script.integrity = 'sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei';
-  script.crossOrigin = 'anonymous';
-  script.async = true;
-  document.head.appendChild(script);
+  function loadMathJax() {
+    window.MathJax = config;
+    var script = document.createElement('script');
+    script.id = 'MathJax-script';
+    script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js';
+    script.integrity = 'sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei';
+    script.crossOrigin = 'anonymous';
+    script.async = true;
+    pending = new Promise(function (resolve) {
+      script.onload = function () {
+        var startup = window.MathJax.startup;
+        resolve(startup && startup.promise);
+      };
+      script.onerror = function () { resolve(); };
+      document.head.appendChild(script);
+    }).catch(function () {});
+  }
+
+  // The reel can add math after the initial page scan. Queue rapid slide
+  // changes behind startup and skip any figure that has since been replaced.
+  window.typesetFeaturedMath = function (el) {
+    if (!el.querySelector('.math') && !/\\[(\[]/.test(el.textContent)) return;
+    if (!pending) loadMathJax();
+    pending = pending.then(function () {
+      // Startup may already have typeset the slide during its document scan.
+      if (el.isConnected && !el.querySelector('mjx-container') && window.MathJax.typesetPromise) {
+        return window.MathJax.typesetPromise([el]);
+      }
+    }).catch(function () {});
+  };
+
+  if (document.querySelector('.math')) loadMathJax();
 })();
