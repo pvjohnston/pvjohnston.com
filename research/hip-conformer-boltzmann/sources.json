@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "name": "Burger et al. HIP-UMA and HIP-Orb preprint",
+      "url": "https://arxiv.org/abs/2612.36853",
+      "version": "arXiv:2612.36853v1 [physics.chem-ph], 2026-12-22",
+      "accessed": "2026-12-24",
+      "license": "CC BY 4.0",
+      "acquisition": "Retrieve the preprint PDF/HTML from arXiv:2612.36853v1.",
+      "committed": false,
+      "exclusion_reason": "Literature source cited in bib/bibliography.bib rather than redistributed."
+    },
+    {
+      "name": "HIP-Orb code repository",
+      "url": "https://github.com/BurgerAndreas/hip-orb",
+      "version": "main branch (commit recorded in runs/environment_hip.json at runtime)",
+      "accessed": "2026-12-24",
+      "license": "Apache-2.0",
+      "acquisition": "Clone https://github.com/BurgerAndreas/hip-orb at runtime in Colab.",
+      "committed": false,
+      "exclusion_reason": "External dependency installed in Colab runtime."
+    },
+    {
+      "name": "HIP-OrbMol-OMol25 model checkpoints",
+      "url": "https://huggingface.co/datasets/andreasburger/HIP-OrbMol-OMol25",
+      "version": "checkpoints/hip-orb-dft/head.pt (SHA-256 0f9d0dd009ca11360eec933e3f9b50d9a5a5d004ce013dc4e411f870745f3cf5) and checkpoints/hip-orb/head.pt (SHA-256 26be0ebf4d212dac0132a03c3786ea40e78079a2cef1e634ee6669ea8d00a0d4)",
+      "accessed": "2026-12-24",
+      "license": "Apache-2.0 (manually gated on Hugging Face)",
+      "acquisition": "Request dataset access on Hugging Face, authenticate via hf auth login, and download with huggingface_hub.hf_hub_download.",
+      "committed": false,
+      "exclusion_reason": "Large binary model weights under gated dataset access; SHA-256 verified at runtime."
+    },
+    {
+      "name": "OrbMol-v2 pretrained backbone weights",
+      "url": "https://orbitalmaterials-public-models.s3.us-west-1.amazonaws.com/forcefields/orbmol-v2-teqabfhg-20260523.ckpt",
+      "version": "orbmol-v2-teqabfhg-20260523.ckpt (103,552,643 bytes)",
+      "accessed": "2026-12-24",
+      "license": "Apache-2.0 (public S3 object)",
+      "acquisition": "Downloaded automatically by orb_models.forcefield.pretrained.orbmol_v2().",
+      "committed": false,
+      "exclusion_reason": "Large binary model weights downloaded at runtime."
+    },
+    {
+      "name": "HIP-UMA code repository (optional paired arm)",
+      "url": "https://github.com/BurgerAndreas/hip-uma",
+      "version": "main branch (commit recorded in runs/environment_hip.json if run)",
+      "accessed": "2026-12-24",
+      "license": "MIT",
+      "acquisition": "Clone https://github.com/BurgerAndreas/hip-uma when running --with-uma.",
+      "committed": false,
+      "exclusion_reason": "External optional dependency installed in Colab runtime."
+    },
+    {
+      "name": "HIP-UMA-OMol25 and UMA-S-1.2 checkpoints (optional paired arm)",
+      "url": "https://huggingface.co/datasets/andreasburger/HIP-UMA-OMol25",
+      "version": "checkpoints/hip-uma-dft/checkpoint.pt (SHA-256 d50d572d6a56e9db0faebd79011cd71fa6c94a028a6c44179f39f49e14bda6fb); checkpoints/hip-uma/checkpoint.pt (SHA-256 f78916e2812d538f0756805720362cad02422bffb5a30900930b16dd035e08ab); backbone facebook/UMA uma-s-1p2",
+      "accessed": "2026-12-24",
+      "license": "FAIR Chemistry License v1 (manually gated on Hugging Face)",
+      "acquisition": "Request access to both facebook/UMA and andreasburger/HIP-UMA-OMol25 on Hugging Face before running --with-uma.",
+      "committed": false,
+      "exclusion_reason": "Large gated binary model weights; SHA-256 verified at runtime."
+    },
+    {
+      "name": "Blackmon and Closser SMX starting geometries (via prior experiment)",
+      "url": "https://doi.org/10.1016/j.comptc.2026.115931",
+      "version": "Computational and Theoretical Chemistry 1264 (2026) 115931; transcribed in research/smx-single-surface-thermochemistry/inputs.json",
+      "accessed": "2026-07-25",
+      "sha256": "c7c0f04ae96b197802217e7c938e6aad077e140c125b18c7e088ac3e6c7799d2",
+      "license": "CC BY-NC-ND 4.0",
+      "acquisition": "Copied verbatim from research/smx-single-surface-thermochemistry/inputs.json.",
+      "committed": true,
+      "exclusion_reason": ""
+    }
+  ]
+}

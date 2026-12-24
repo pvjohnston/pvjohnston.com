@@ -1429,3 +1429,31 @@ Format:
 - **Contribution (candidate):** a documented resource limit and executable 2b handoff, which are not in Shizu et al. 2026.
 - **Falsifier:** PREREGISTRATION.md S1 for 2b; A1 control and ±50 meV decision rule for borazine/boroxine.
 - **Status:** A1 non-decisive — completed EOM-CCSD results; stopped 2b ADC attempt remains prepared for more compute.
+
+## Do HIP-predicted Hessians preserve Boltzmann conformer rankings against analytical DFT?
+- **Observed:** Burger et al. (arXiv:2612.36853v1, 22 Dec 2026) report in
+  Appendix L Table 15 that `HIP-UMA-DFT` cancels bulk stiffness errors on
+  three conformer pools (73, 438, and 855 atoms) — `Delta ZPE MAE =
+  0.025–0.197 kcal/mol` — while `Delta F_qRRHO MAE` at `omega_0 = 100 cm^-1`
+  reaches `1.56`, `4.02`, and `2.35 kcal/mol` (`2.6–6.8 RT` at `298.15 K`)
+  because soft-mode entropy variance dominates. They compare against
+  `UMA-S-1.2` autograd rather than analytical DFT Hessians and do not report
+  Boltzmann population shifts, rank-1 flips, or cutoff sensitivity
+  (`omega_0 = 0 / 50 / 100 cm^-1`).
+- **Source:** Burger et al., *Scaling Hessian Interatomic Potentials via
+  Self-Distillation*, arXiv:2612.36853v1 [physics.chem-ph] (2026); own SMX
+  conformer series (`research/smx-single-surface-thermochemistry/`)
+- **Type:** untested regime / quantification
+- **Contribution (candidate):** same-geometry comparison of `HIP-Orb-DFT`,
+  Stage-1 `HIP-Orb`, and `OrbMol-v2` autograd (plus optional paired
+  `HIP-UMA-DFT` / `UMA-S-1.2`) against gas-phase analytical
+  `omegaB97M-V/def2-TZVPD` `GPU4PySCF` Hessians across 5 flexible organic
+  molecules (20 conformers, 21–33 atoms, including SMX A–D), reporting
+  Boltzmann population errors, rank-1 flips, `N_eff`, spurious imaginary
+  modes, and `omega_0 = 0 / 50 / 100 cm^-1` cutoff sensitivity
+- **Falsifier:** `research/hip-conformer-boltzmann/PREREGISTRATION.md` —
+  falsified if >= 3/5 molecules pass the DFT fidelity gate and, at `mrrho100`
+  with fixed `E_DFT`, `HIP-Orb-DFT` keeps every valid molecule within
+  `max |p_HIP - p_DFT| < 10.0 pp`, preserves every rank-1 conformer, and
+  achieves median pairwise `|Delta Delta G_corr| <= 0.592 kcal/mol` (`1.0 RT`)
+- **Status:** preregistered — Colab GPU scaffold on `post/hip-conformer-boltzmann` (awaiting HF access to `andreasburger/HIP-OrbMol-OMol25` and canonical Colab A100 run)
