@@ -279,29 +279,34 @@ body.has-home-field { isolation: isolate; }
   display: flex; align-items: center; justify-content: center;
   gap: 12px; margin-top: 28px;
 }
-.featured-dots { display: flex; align-items: center; gap: 8px; }
+.featured-dots { display: flex; flex: none; align-items: center; gap: 4px; }
 .featured-dot {
+  width: 44px; height: 44px; padding: 0;
+  border: none; background: transparent; cursor: pointer;
   position: relative;
-  width: 7px; height: 7px; padding: 0;
+}
+.featured-dot::before {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
   border: 1px solid var(--border-strong); border-radius: 50%;
-  background: transparent; cursor: pointer;
+  background: transparent; box-sizing: border-box;
 }
-.featured-dot::after {
-  content: ''; position: absolute; inset: -20px;
-}
-.featured-dot:hover { border-color: var(--accent); }
-.featured-dot[aria-current='true'] {
+.featured-dot:hover::before { border-color: var(--accent); }
+.featured-dot[aria-current='true']::before {
   background: var(--accent); border-color: var(--accent);
 }
 .featured-dot:focus { outline: none; }
-.featured-dot:focus-visible {
+.featured-dot:focus-visible::before {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .featured-reel-btn {
   font-family: var(--font-mono); font-size: 16px; line-height: 1;
   color: var(--faint); background: none; border: none;
-  padding: 2px 6px; cursor: pointer;
+  width: 44px; height: 44px; padding: 0; cursor: pointer;
+}
+@media (max-width: 380px) {
+  .featured-reel, .featured-dots { gap: 0; }
 }
 .featured-reel-btn:hover { color: var(--accent); }
 .featured-reel-btn:focus { outline: none; }
@@ -597,6 +602,10 @@ body.has-home-field { isolation: isolate; }
    unavailable and no wrapper exists; when wrapped, the wrapper's margin
    applies and the pre's is zeroed so the two do not stack. */
 .code-block > pre { margin: 0; }
+/* Keep the first line below Copy even when the code scrolls sideways. */
+@media screen {
+  .post-body .code-block > pre { padding-top: 52px; }
+}
 .post-body pre {
   background: var(--ink); color: var(--on-ink-quiet);
   border: 1px solid var(--border-strong); border-radius: 6px;
@@ -753,6 +762,8 @@ main > p a:hover, main > ul a:hover, main > ol a:hover { color: var(--accent); b
   .post-body figure, .featured-figure { padding: 12px; }
   .latest-inner { padding-left: 20px; padding-right: 20px; }
   .post-row { margin: 0 -16px; padding: 22px 16px; }
+  .latest .post-row { margin: 0; padding-inline: 0; }
+  .masthead-home .masthead-title, .masthead-home .masthead-lede { text-wrap: unset; }
   .post { padding: 40px 20px 20px; }
   .post-title { font-size: 26px; }
   .archive-inner { padding-left: 20px; padding-right: 20px; }
@@ -1269,6 +1280,11 @@ main > p a:hover, main > ul a:hover, main > ol a:hover { color: var(--accent); b
   .resume-grid, .resume-links { grid-template-columns: 1fr; }
   .resume-job-head { display: block; }
   .resume-job-head > p { margin-top: 6px; }
+}
+
+/* Follow the header's .np-container inset on small tablets. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .masthead-home .masthead-inner, .featured-inner, .latest-inner { padding-inline: 28px; }
 }
 
 @media print {

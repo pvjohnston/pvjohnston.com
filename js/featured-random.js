@@ -86,19 +86,6 @@
         .filter(Boolean);
     }
 
-    // The picker injects the figure + caption AFTER MathJax's one-time initial
-    // typeset has already run, so any \(...\) in a fetched caption stays raw.
-    // Re-typeset just the injected subtree once MathJax is ready.
-    function typeset(el) {
-      var MJ = window.MathJax;
-      if (!MJ) return;
-      var run = function () {
-        if (MJ.typesetPromise) MJ.typesetPromise([el]).catch(function () {});
-      };
-      if (MJ.startup && MJ.startup.promise) MJ.startup.promise.then(run);
-      else run();
-    }
-
     function dropFigure() {
       var figEl = grid.querySelector('.featured-figure');
       if (figEl) figEl.remove();
@@ -116,6 +103,7 @@
       }
       if (opts && opts.html) cap.innerHTML = opts.html;
       else cap.textContent = (opts && opts.text) || '';
+      if (window.typesetFeaturedMath) window.typesetFeaturedMath(figEl);
     }
 
     // Prefer the front-matter hero already on the reel item / Latest row. It
@@ -165,7 +153,6 @@
       var body = figEl.querySelector('.figure-body');
       body.innerHTML = cached.markup;
       setCaption(figEl, cached.capHtml ? { html: cached.capHtml } : { text: '' });
-      typeset(figEl);
     }
 
     var figCache = Object.create(null);
@@ -227,6 +214,7 @@
 
       if (dateEl && date) dateEl.textContent = date;
       grid.style.gridTemplateColumns = '';
+      if (window.MathJax && window.MathJax.typesetClear) window.MathJax.typesetClear([grid]);
       grid.innerHTML =
         '<div class="featured-text">' +
           (topic ? '<span class="featured-topic">' + esc(topic) + '</span>' : '') +
