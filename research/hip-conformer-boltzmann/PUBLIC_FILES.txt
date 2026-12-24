@@ -1,0 +1,13 @@
+# One repository-relative path per line. Updated after the canonical Colab run
+# to include reviewed result bundles and per-conformer artifacts.
+LICENSE
+research/metrics.schema.json
+research/hip-conformer-boltzmann/README.md
+research/hip-conformer-boltzmann/PREREGISTRATION.md
+research/hip-conformer-boltzmann/inputs.json
+research/hip-conformer-boltzmann/prepare_conformers.py
+research/hip-conformer-boltzmann/run_colab_dft.py
+research/hip-conformer-boltzmann/run_colab_hip.py
+research/hip-conformer-boltzmann/thermo_analysis.py
+research/hip-conformer-boltzmann/colab_runner.ipynb
+research/hip-conformer-boltzmann/sources.json
