@@ -26,13 +26,13 @@ siteHost = "https://pvjohnston.com"
 -- | Fallback description used for social meta on pages without their own.
 siteDescription :: String
 siteDescription =
-  "Peter V. Johnston is an analytical problem solver, AI-assisted tool builder, and Ph.D. chemist who makes complicated domains legible."
+  "Peter V. Johnston, Ph.D., writes about quantum chemistry, machine learning, and the software he builds for construction teams."
 
 -- | Fallback description of the branded social image used when a page does not
 -- have a note-specific card.
 siteImageAlt :: String
 siteImageAlt =
-  "Peter V. Johnston — analytical problem solver, AI-assisted tool builder, and Ph.D. chemist"
+  "Peter V. Johnston, Ph.D. Quantum chemistry of dyes and light-switching molecules, with code behind every number. Construction software by day."
 
 -- | Site-relative path of the generic branded card. Non-note pages keep this.
 genericOgImagePath :: String
