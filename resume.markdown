@@ -1,6 +1,6 @@
 ---
 title: Résumé
-description: Peter V. Johnston — technical problem solver building automation and internal tools, with a Ph.D. in chemistry.
+description: Peter V. Johnston — Ph.D. chemist working in construction materials, operations software, and computational chemistry.
 ---
 
 ```{=html}
@@ -8,42 +8,43 @@ description: Peter V. Johnston — technical problem solver building automation 
 <header class="resume-head">
 <div class="resume-eyebrow">Résumé</div>
 <h1>Peter V. Johnston<span>, Ph.D.</span></h1>
-<p class="resume-role">Technical Problem Solver · Automation &amp; Internal Tools</p>
+<p class="resume-role">Ph.D. Chemist · Construction Materials &amp; Software · Computational Chemistry</p>
 <p class="resume-contact">Seattle, WA · <a href="mailto:pvjohnst@gmail.com">pvjohnst@gmail.com</a> · <a href="https://pvjohnston.com">pvjohnston.com</a> · <a href="https://github.com/pvjohnston">github.com/pvjohnston</a></p>
 <button type="button" class="resume-print" onclick="window.print()">Print / Save as PDF</button>
 <p class="resume-version-link"><a href="/cv.html">Full CV &amp; publication list</a></p>
 </header>
 
-<p class="resume-profile">Technical problem solver with a Ph.D. in chemistry and experience turning loosely defined operational needs into working software. Build internal applications, automate document and data workflows, and connect information across teams. Bring scientific reasoning, hands-on operations experience, and AI-assisted development to problem framing, implementation, testing, and iterative improvement.</p>
-
 <section>
-<h2>Core competencies</h2>
-<div class="resume-grid">
-<div><h3>Problem solving &amp; analysis</h3><p>Requirements discovery · workflow design · quantitative analysis · root-cause investigation · research synthesis.</p></div>
-<div><h3>Internal tools &amp; automation</h3><p>Web applications · API integration · document automation · mobile workflows · AI-assisted development · testing and validation.</p></div>
-<div><h3>Data &amp; implementation</h3><p>JavaScript / TypeScript · React · Firebase · SQL · Google Apps Script · advanced Sheets · Docs and Drive automation.</p></div>
-<div><h3>Technical communication</h3><p>Scientific and technical writing · interactive data visualization · operating procedures · translating complex requirements into usable tools.</p></div>
-</div>
+<h2>Education &amp; Publications</h2>
+<ul class="resume-compact">
+<li><strong>Ph.D. Chemistry</strong> — University of Washington, 2016</li>
+<li><strong>B.S. Software Engineering</strong> — Arizona State University <em>(in progress)</em></li>
+<li><strong>McIntyre Scholar</strong> — Western Washington University, 2008 (full-tuition scholarship)</li>
+</ul>
+<p>My research on organic electro-optic materials and photonics led to 10 journal and conference papers and a doctoral dissertation. My <a href="/writing.html">scientific notebook</a> covers quantum chemistry, spectroscopy, and molecular properties.</p>
+<ul class="resume-publications">
+<li><strong>Structure–function relationship exploration for enhanced thermal stability and electro-optic activity in monolithic organic NLO chromophores.</strong> Journal of Materials Chemistry C, 2016.</li>
+<li><strong>Benzocyclobutene barrier layer for suppressing conductance in nonlinear optical devices during electric field poling.</strong> Applied Physics Letters, 2014.</li>
+</ul>
+<p><a href="https://scholar.google.com/citations?user=kl64cagAAAAJ">Google Scholar</a> · <a href="https://orcid.org/0009-0006-0084-8863">ORCID</a> · <a href="/cv.html">Full CV &amp; publication list</a></p>
 </section>
 
 <section>
 <h2>Experience</h2>
 <div class="resume-job">
-<div class="resume-job-head"><h3>Grey Wolfe Construction <span>— Project Coordinator</span></h3><p>Jan 2026–Present · Seattle, WA</p></div>
-<p>Coordinate construction projects while designing and building the internal systems that support office and field operations.</p>
+<div class="resume-job-head"><h3>Grey Wolfe Construction <span>— Project &amp; Materials Coordinator</span></h3><p>Jan 2026–Present · Seattle, WA</p></div>
+<p>Coordinate finish selections, purchasing, and deliveries with suppliers and field crews across approximately 50 concurrent insurance restoration jobs.</p>
 <ul>
-<li>Designed and built connected applications for job administration and delivery coordination, bringing scheduling, materials, documents, and mobile workflows into shared systems.</li>
-<li>Automated selection letters, bid packages, supplier requests, scopes of work, and client correspondence from structured job data.</li>
-<li>Built procurement reconciliation to match orders with deliveries and flag discrepancies and outstanding materials by dollar value.</li>
-<li>Built and deployed Howl, an internal multilingual messaging application with job-linked conversations, translation, private photo sharing, and role-based access.</li>
-<li>Coordinate subcontractors, suppliers, schedules, procurement, and client communication; translate recurring operational problems into software requirements.</li>
+<li>Convert Xactimate estimates into materials budgets and check for duplicate line items and waste allowances before ordering.</li>
+<li>Led the rollout of six connected project-tracking applications. Automated selection letters, bid packages, and scopes of work, cutting preparation time from hours to minutes.</li>
+<li>Built a tool that matches orders to deliveries and ranks unresolved discrepancies by dollar value.</li>
 </ul>
 </div>
 <div class="resume-job">
 <div class="resume-job-head"><h3>Freelance Administrative Consultant</h3><p>2020–Present · Seattle, WA</p></div>
 <ul>
-<li>Built connected spreadsheets and custom expense-tracking and reporting systems with Google Apps Script; developed tools for nonprofit data collection and organization.</li>
-<li>Designed and produced a 28-page monthly newsletter reaching more than 1,000 readers.</li>
+<li>Built Google Apps Script tools to collect nonprofit data, track expenses, and generate reports from connected spreadsheets.</li>
+<li>Designed and produced a 28-page monthly newsletter reaching 1,000+ readers.</li>
 </ul>
 </div>
 </section>
@@ -52,7 +53,11 @@ description: Peter V. Johnston — technical problem solver building automation 
 <h2>Selected software &amp; tools</h2>
 <div class="resume-project">
 <h3>Grey Wolfe Operations Platform <span>Private internal applications</span></h3>
-<p>Construction administration and delivery tools combining desktop scheduling, mobile driver workflows, materials tracking, and document management. Built photo-upload recovery for intermittent connectivity and attributable histories of job updates.</p>
+<p>Designed React and Firebase tools for scheduling, materials tracking, and mobile deliveries. Added photo upload recovery for spotty connections and a log showing who approved each change order and when.</p>
+</div>
+<div class="resume-project">
+<h3>CabinetMaker <span>Private cabinet-layout tool</span></h3>
+<p>Led development of a layout tool that guides estimators toward buildable cabinet specifications with supplier codes. Moved error-checking to layout creation to reduce rejected and uninstallable orders.</p>
 </div>
 <div class="resume-project">
 <h3><a href="https://lineage.pvjohnston.com">Lineage</a> <span>Public citation explorer</span></h3>
@@ -60,7 +65,7 @@ description: Peter V. Johnston — technical problem solver building automation 
 </div>
 <div class="resume-project">
 <h3>Howl <span>Private internal communication tool</span></h3>
-<p>Developed a multilingual jobsite messaging application that keeps conversations and photos connected to construction jobs, with original and translated messages and controlled access.</p>
+<p>Led development and deployment of a multilingual jobsite messaging app for a Vietnamese-speaking crew, with job-linked threads, translation, private photo sharing, and role-based access.</p>
 </div>
 <div class="resume-project">
 <h3><a href="https://noprofits.org">Nonprofit data tools</a> <span>Public data &amp; visualization</span></h3>
@@ -72,31 +77,16 @@ description: Peter V. Johnston — technical problem solver building automation 
 <h2>Additional experience</h2>
 <div class="resume-job">
 <div class="resume-job-head"><h3>Grace Connection Services <span>— Executive Assistant</span></h3><p>Sep–Oct 2024 · Marysville, WA</p></div>
-<p>Supported executive operations, created digital expense systems, managed payroll, and authored training procedures.</p>
+<ul><li>Created digital expense systems, managed payroll, and authored training procedures for executive operations.</li></ul>
 </div>
 <div class="resume-job">
 <div class="resume-job-head"><h3>Amazon <span>— Classification Specialist</span></h3><p>2017–2018 · Seattle, WA</p></div>
-<p>Managed product-classification databases, developed hazardous-material search logic and SQL reporting, and monitored classification accuracy.</p>
+<ul><li>Developed hazardous-material search logic and SQL reporting to monitor accuracy in product-classification databases.</li></ul>
 </div>
 <div class="resume-job">
 <div class="resume-job-head"><h3>HMS Productions <span>— Technical Designer</span></h3><p>1995–2004 · New York, NY</p></div>
-<p>Created print catalogs, marketing materials, and early web graphics for fashion-industry clients.</p>
+<ul><li>Created print catalogs, marketing materials, and early web graphics for fashion-industry clients.</li></ul>
 </div>
-</section>
-
-<section>
-<h2>Education &amp; research</h2>
-<ul class="resume-compact">
-<li><strong>Ph.D. Chemistry</strong> — University of Washington, 2016</li>
-<li><strong>B.S. Software Engineering</strong> — Arizona State University <em>(in progress)</em></li>
-<li><strong>McIntyre Scholar</strong> — Western Washington University, 2008; full-tuition scholarship</li>
-</ul>
-<p>Research in organic electro-optic materials and silicon/plasmonic photonics. Current <a href="/writing.html">scientific notebook</a> explores chemistry, physics, and computation through reproducible calculations and technical explanations. Selected publications:</p>
-<ul class="resume-publications">
-<li><strong>Structure–function relationship exploration for enhanced thermal stability and electro-optic activity in monolithic organic NLO chromophores.</strong> Journal of Materials Chemistry C, 2016.</li>
-<li><strong>Benzocyclobutene barrier layer for suppressing conductance in nonlinear optical devices during electric field poling.</strong> Applied Physics Letters, 2014.</li>
-</ul>
-<p><a href="https://scholar.google.com/citations?user=kl64cagAAAAJ">Google Scholar</a> · <a href="https://orcid.org/0009-0006-0084-8863">ORCID</a> · <a href="/cv.html">Full CV &amp; publication list</a></p>
 </section>
 </article>
 ```
