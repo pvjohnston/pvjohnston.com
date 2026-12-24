@@ -63,6 +63,11 @@
     "rdkit_num_confs": 200,
     "rdkit_mmff_max_iters": 1000,
     "rdkit_prune_heavy_rms_angstrom": 0.5,
+    "rdkit_prune_heavy_rms_ladder_angstrom": [
+      0.5,
+      0.35,
+      0.2
+    ],
     "mlip_opt_fmax_ev_angstrom": 0.005,
     "mlip_opt_max_steps": 500,
     "hip_precision": "float32-highest",

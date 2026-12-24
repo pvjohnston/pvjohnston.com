@@ -75,34 +75,51 @@ def generate_rdkit_conformers(smiles: str, expected_natoms: int, labels: list[st
 
     energies.sort(key=lambda item: (item[0], item[2]))
     mol_no_h = Chem.RemoveHs(mol_h)
-    prune_rms = float(conditions["rdkit_prune_heavy_rms_angstrom"])
+    ladder = [
+        float(x)
+        for x in conditions.get(
+            "rdkit_prune_heavy_rms_ladder_angstrom",
+            [conditions["rdkit_prune_heavy_rms_angstrom"]],
+        )
+    ]
 
     selected: list[tuple[float, int, int]] = []
     min_rms_table: list[float | None] = []
-    for energy, status, cid in energies:
-        if not selected:
-            selected.append((energy, status, cid))
-            min_rms_table.append(None)
-        else:
-            min_rms = min(
-                float(rdMolAlign.GetBestRMS(mol_no_h, mol_no_h, prbId=cid, refId=prev_cid))
-                for _, _, prev_cid in selected
-            )
-            if min_rms >= prune_rms:
+    rung_used: list[float] = []
+    for prune_rms in ladder:
+        for energy, status, cid in energies:
+            if any(cid == prev_cid for _, _, prev_cid in selected):
+                continue
+            if not selected:
                 selected.append((energy, status, cid))
-                min_rms_table.append(min_rms)
+                min_rms_table.append(None)
+                rung_used.append(prune_rms)
+            else:
+                min_rms = min(
+                    float(rdMolAlign.GetBestRMS(mol_no_h, mol_no_h, prbId=cid, refId=prev_cid))
+                    for _, _, prev_cid in selected
+                )
+                if min_rms >= prune_rms:
+                    selected.append((energy, status, cid))
+                    min_rms_table.append(min_rms)
+                    rung_used.append(prune_rms)
+            if len(selected) == len(labels):
+                break
         if len(selected) == len(labels):
             break
 
-    if len(selected) < len(labels):
+    if len(selected) < 2:
         raise RuntimeError(
-            f"{smiles}: only found {len(selected)} distinct conformers at RMSD >= {prune_rms} A "
-            f"(needed {len(labels)}; embedded {len(conf_ids)})"
+            f"{smiles}: only found {len(selected)} distinct conformers across ladder {ladder} "
+            f"(needed >= 2; embedded {len(conf_ids)})"
         )
 
+    used_labels = labels[: len(selected)]
     symbols = [atom.GetSymbol() for atom in mol_h.GetAtoms()]
     conformers: dict[str, dict] = {}
-    for label, (energy, status, cid), min_rms in zip(labels, selected, min_rms_table, strict=True):
+    for label, (energy, status, cid), min_rms, rung in zip(
+        used_labels, selected, min_rms_table, rung_used, strict=True
+    ):
         conf = mol_h.GetConformer(cid)
         atoms = []
         for idx, sym in enumerate(symbols):
@@ -114,12 +131,16 @@ def generate_rdkit_conformers(smiles: str, expected_natoms: int, labels: list[st
             "mmff94_energy_kcal_mol": energy,
             "mmff94_converged": status == 0,
             "min_heavy_rms_to_prior_selected_angstrom": min_rms,
+            "prune_rung_angstrom": rung,
         }
 
     meta = {
         "smiles": smiles,
         "embedded_confs": len(conf_ids),
         "mmff_not_converged": not_converged,
+        "selected_count": len(used_labels),
+        "prune_ladder_angstrom": ladder,
+        "lowest_prune_rung_used_angstrom": min(rung_used),
         "lowest_mmff_energy_kcal_mol": energies[0][0],
         "selected_mmff_span_kcal_mol": selected[-1][0] - selected[0][0],
     }
@@ -176,7 +197,7 @@ def main() -> int:
             "natoms": int(spec["natoms"]),
             "charge": int(spec["charge"]),
             "spin_multiplicity": int(spec["spin_multiplicity"]),
-            "conformer_labels": labels,
+            "conformer_labels": list(confs.keys()),
             "generation_meta": meta,
             "conformers": confs,
         }

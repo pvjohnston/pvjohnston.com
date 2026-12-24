@@ -634,10 +634,17 @@ def main() -> int:
         return 0
 
     inputs = json.loads(INPUTS_PATH.read_text(encoding="utf-8"))
-    sync_dft_from_checkpoint(inputs, args.checkpoint_dir)
+    starting_path = RUNS_DIR / "starting_conformers.json"
+    if not starting_path.is_file() and args.checkpoint_dir is not None:
+        ckpt_starting = args.checkpoint_dir / "runs" / "starting_conformers.json"
+        if ckpt_starting.is_file():
+            RUNS_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ckpt_starting, starting_path)
+    mol_source = json.loads(starting_path.read_text(encoding="utf-8")) if starting_path.is_file() else inputs
+    sync_dft_from_checkpoint(mol_source, args.checkpoint_dir)
 
     structures: list[dict] = []
-    for mol_id, mspec in inputs["molecules"].items():
+    for mol_id, mspec in mol_source["molecules"].items():
         for conf_label in mspec["conformer_labels"]:
             dft_path = DFT_DIR / mol_id / conf_label / "dft_result.json"
             if not dft_path.is_file():

@@ -248,3 +248,18 @@ by `H2O` smoke tests). Completed checkpoints are immutable on resume. No
 molecule, conformer, functional, basis set, dispersion model, quasi-RRHO
 cutoff, checkpoint, or decision threshold will be added, removed, or tuned
 after inspecting any DFT or HIP output.
+
+## Pre-data amendment (2026-12-24, before any DFT or HIP run)
+
+During deterministic starting-conformer generation in `prepare_conformers.py`
+(zero DFT or MLIP outputs generated or inspected), `aspirin`
+(`CC(=O)Oc1ccccc1C(=O)O`) yielded only 2 conformers passing heavy-atom
+symmetry-aware `GetBestRMS >= 0.50` angstrom across 200 MMFF94-minimized
+ETKDGv3 embeddings because its rigid ortho-substituted ring maps carboxylic
+acid rotamers closely after hydrogen removal. Without changing any molecule,
+seed, or decision rule, `prepare_conformers.py` now keeps the `0.50` angstrom
+threshold first and, only if a molecule yields fewer than 4 conformers, steps
+down deterministically along `[0.50, 0.35, 0.20]` angstrom (keeping already
+selected conformers and accepting `2..4` distinct starting conformers). Each
+molecule's selected count and lowest rung used are recorded in
+`runs/starting_conformers.json`.
